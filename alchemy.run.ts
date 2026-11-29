@@ -3,8 +3,9 @@
  *
  * Everything here stays on Cloudflare's free tier:
  * - Worker with static assets (free plan: 100k Worker requests/day; static
- *   asset requests are free and don't count against it). Only `/api/*` runs
- *   the Worker — pages, JS, CSS and images are served straight from assets.
+ *   asset requests are free and don't count against it). The Worker renders
+ *   pages (SSR) and runs the contact-form server function; JS, CSS and images
+ *   are served straight from assets.
  * - D1 database for contact-form inquiries (free plan: 5 GB storage,
  *   5M rows read / 100k rows written per day).
  * - Workers Logs (included in the free plan). Logpush, which is paid, stays off.
@@ -60,11 +61,9 @@ export const Website = Cloudflare.Website.Vite(
     const stage = yield* Alchemy.Stage;
     return {
       name: workerName(stage),
-      main: './worker/index.ts',
-      assets: {
-        notFoundHandling: 'single-page-application' as const,
-        runWorkerFirst: ['/api/*'],
-      },
+      // No `main`: the Worker entry is Solid's SSR handler (the `ssr` environment's
+      // `index`), which renders pages and serves "use server" functions at /_server.
+      // Static files (JS, CSS, images) are served from assets without running the Worker.
       env: { DB: Inquiries },
       logpush: false,
     };

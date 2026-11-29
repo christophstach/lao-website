@@ -6,13 +6,13 @@ light **Gallery** theme and a dark **Stage** theme.
 
 ## Stack
 
-| Concern       | Tool                                                                          |
-| ------------- | ----------------------------------------------------------------------------- |
-| UI            | **Solid 2** (`solid-js`, `@solidjs/web`) + Vite 8 (`@solidjs/vite-plugin`)    |
-| Logic         | **Effect 4**: `Schema` validation, tagged errors, services + `ManagedRuntime` |
-| Lint / format | **oxlint** + **oxfmt**                                                        |
-| Styling       | Token-based CSS: `primitives.css` → `semantic.css` → `components.css`         |
-| Hosting       | **Cloudflare** (Worker with static assets + D1), deployed with **Alchemy** v2 |
+| Concern       | Tool                                                                                                                   |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| UI            | **Solid 2** (`solid-js`, `@solidjs/web`) + Vite 8; `@solidjs/vite-plugin` start mode: streaming SSR + server functions |
+| Logic         | **Effect 4**: `Schema` validation, tagged errors, services + `ManagedRuntime`                                          |
+| Lint / format | **oxlint** + **oxfmt**                                                                                                 |
+| Styling       | Token-based CSS: `primitives.css` → `semantic.css` → `components.css`                                                  |
+| Hosting       | **Cloudflare** (Worker: SSR + server functions, static assets, D1), deployed with **Alchemy** v2                       |
 
 ## Requirements
 
@@ -23,8 +23,8 @@ light **Gallery** theme and a dark **Stage** theme.
 
 ```bash
 npm install
-npm run dev        # Vite only — fastest for design work; the contact form can't send here
-npm run dev:cf     # full stack via Alchemy: Worker + local D1 at http://localhost:1337
+npm run dev        # Vite with SSR in Node — fastest for design work; the form answers "unavailable"
+npm run dev:cf     # full stack via Alchemy: SSR + server functions in workerd + local D1 at :1337
 ```
 
 `npm run dev:cf` runs everything locally (Workers runtime + a local D1 database) and needs no
@@ -33,7 +33,7 @@ Cloudflare account.
 ## Quality checks
 
 ```bash
-npm run check      # typecheck (site, worker, tests, infra) + oxlint + oxfmt --check
+npm run check      # typecheck (site, tests, infra) + oxlint + oxfmt --check
 npm run lint:fix
 npm run format
 npm run build
@@ -45,7 +45,7 @@ npm run test:a11y  # accessibility tests in a real browser (see below)
 - `typescript` is patched by `@effect/tsgo` (the `prepare` script runs `effect-tsgo patch` on
   every `npm install`), so `tsc` reports Effect-specific diagnostics alongside normal type
   errors. `npx tsc --version` shows `…+effect-tsgo…` when the patch is active.
-- All four tsconfigs (site, Worker, tests, Alchemy) load the `@effect/language-service` plugin.
+- All tsconfigs (site incl. server code, tests, Alchemy) load the `@effect/language-service` plugin.
 - All four tsconfigs are `strict`, plus `noUncheckedIndexedAccess`,
   `exactOptionalPropertyTypes`, `noImplicitOverride` and `noFallthroughCasesInSwitch`.
 - oxlint runs type-aware with Effect's `recommended` preset and these rules as errors:
@@ -66,7 +66,8 @@ Two layers, both run automatically on every push and pull request
 
 - **Lint** (`npm run lint`): all 36 oxlint `jsx-a11y` rules on the source — alt text, ARIA
   usage, labels, keyboard handlers, link text, `tabindex`, and more.
-- **Rendered page** (`npm run test:a11y`): Playwright opens the built site and runs
+- **Rendered page** (`npm run test:a11y`): Playwright opens the site served by `alchemy dev`
+  (server-rendered, with the real server function and a local D1) and runs
   [axe-core](https://github.com/dequelabs/axe-core) against WCAG 2.0–2.2 A/AA plus best
   practices. It covers both themes × both languages × desktop and mobile, and each interactive
   state: the open menu, the artwork viewer, the contact form showing errors, and after sending.
@@ -79,12 +80,13 @@ set `PW_CHROMIUM_PATH` to its executable.
 
 ```
 src/
-  domain/      schemas.ts (Effect Schema, shared with the Worker), content.ts, errors.ts
-  services/    preferences.ts (theme/locale storage), inquiry.ts (contact form client)
+  App.tsx      the app (start mode entry); Document.tsx: <html>, head, fonts, theme script
+  domain/      schemas.ts (Effect Schema, shared by client and server), content.ts, preferences.ts
+  services/    preferences.ts (locale/theme cookies), inquiry.ts (contact form client)
+  server/      submit-inquiry.ts ("use server") → inquiries.ts (validation, rate limit, D1)
   runtime/     Effect runtime + Solid store
   components/  page sections, menu and lightbox (<dialog>-based)
   styles/      tokens/ (primitives → semantic → components), reset.css, layout.css
-worker/        Cloudflare Worker: POST /api/inquiry → D1
 migrations/    D1 SQL migrations (applied automatically on deploy)
 alchemy.run.ts Cloudflare infrastructure (Alchemy stack)
 ```
@@ -95,7 +97,7 @@ Everything in `alchemy.run.ts` stays within Cloudflare's **free plan**:
 
 | Resource                  | Free-plan allowance                                                                              |
 | ------------------------- | ------------------------------------------------------------------------------------------------ |
-| Worker + static assets    | 100k Worker requests/day. Static files are free and don't count — only `/api/*` runs the Worker. |
+| Worker + static assets    | 100k Worker requests/day (page views + form submissions). Static files are free and don't count. |
 | D1 database (`Inquiries`) | 5 GB storage, 5M rows read and 100k rows written per day                                         |
 | Workers Logs              | Included (Logpush, which is paid, is turned off)                                                 |
 | URL                       | Free `*.workers.dev` subdomain                                                                   |
@@ -129,16 +131,18 @@ Account Settings **Read**. The account ID is pinned in `alchemy.run.ts` and the 
 
 ## Contact form
 
-The form posts to `/api/inquiry` (`worker/index.ts`). The Worker:
+The form calls the server function `submitInquiry` (`src/server/submit-inquiry.ts`), which runs in
+the Worker. It:
 
 - validates with the same Effect `Schema` as the browser (`src/domain/schemas.ts`);
-- accepts posts only from the site's own origin, caps the body at 16 KB;
+- accepts calls only from the site's own origin (built into Solid's server functions) and caps
+  the input at 16 KB;
 - drops bot submissions caught by a hidden honeypot field;
 - rate-limits to 5 inquiries per hour per sender (keyed on a SHA-256 hash of the IP — the raw IP
   is never stored);
 - stores the inquiry in D1 and returns a reference number.
 
-Read inquiries in the Cloudflare dashboard (**Storage & Databases → D1 → Inquiries → Console**):
+Read inquiries in the Cloudflare dashboard (**Storage & Databases → D1 → lao-inquiries → Console**):
 
 ```sql
 SELECT received_at, category, name, email, message FROM inquiries ORDER BY received_at DESC;

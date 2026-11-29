@@ -94,3 +94,13 @@ export const InquiryReceiptSchema = Schema.Struct({
   category: InquiryCategorySchema,
 });
 export type InquiryReceipt = typeof InquiryReceiptSchema.Type;
+
+/** What the `submitInquiry` server function returns. Decoded on the client, never trusted. */
+export const InquiryFailureCodeSchema = Schema.Literals(['invalid', 'rate_limited', 'unavailable']);
+export type InquiryFailureCode = typeof InquiryFailureCodeSchema.Type;
+
+export const InquiryResultSchema = Schema.Union([
+  Schema.Struct({ ok: Schema.Literal(true), receipt: InquiryReceiptSchema }),
+  Schema.Struct({ ok: Schema.Literal(false), error: InquiryFailureCodeSchema }),
+]);
+export type InquiryResult = typeof InquiryResultSchema.Type;

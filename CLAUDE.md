@@ -2,8 +2,9 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-One-page bilingual (EN/ES) portfolio for the dancer and artist María de la O ("La O"): Solid 2 SPA,
-Effect 4, a Cloudflare Worker + D1 for the contact form, deployed with Alchemy v2.
+One-page bilingual (EN/ES) portfolio for the dancer and artist María de la O ("La O"): Solid 2 in
+**start mode with SSR** (`@solidjs/vite-plugin` `start: true, ssr: true, serverFunctions: true`), Effect 4,
+a `"use server"` function + D1 for the contact form, on a Cloudflare Worker deployed with Alchemy v2.
 
 ## Commands
 
@@ -11,19 +12,21 @@ Requires Node 24.11.1+ (Alchemy refuses older; the Vite site alone runs on 22).
 
 ```bash
 npm install              # also runs `prepare`: effect-tsgo patches typescript + oxlint in node_modules
-npm run dev              # Vite only, no /api — the contact form cannot submit here
-npm run dev:cf           # full stack via `alchemy dev`: Worker + local D1 at http://localhost:1337, no Cloudflare login
+npm run dev              # Vite SSR in Node: pages work, the contact form answers "unavailable" (no D1)
+npm run dev:cf           # full stack via `alchemy dev`: SSR + server functions in workerd + local D1 at http://localhost:1337, no login
 npm run build
-npm run check            # typecheck (4 projects) + oxlint + oxfmt --check — what CI runs first
-npm run test:a11y        # Playwright + axe; builds and serves via `vite preview` on :4174
+npm run check            # typecheck (3 projects) + oxlint + oxfmt --check — what CI runs first
+npm run test:a11y        # Playwright + axe against `alchemy dev` on :1337 (reuses a running one locally)
 npm run test:a11y -- -g "stage theme, es"      # single test / describe block by title
 npm run test:a11y -- --project=desktop         # one viewport (projects: desktop, mobile)
 npm run plan | deploy | destroy                # Alchemy; needs `npx alchemy profile edit --add Cloudflare` once
 ```
 
-- `npm run typecheck` checks four separate tsconfigs: `tsconfig.json` (src, browser), `worker/` (Workers
-  types), `tests/` (Node types; also covers `tests/playwright.config.ts`), `tsconfig.infra.json`
-  (`alchemy.run.ts`). A new file outside these is not type-checked or linted with the right types.
+- `npm run typecheck` checks three tsconfigs: `tsconfig.json` (all of `src`, client and server code),
+  `tests/` (Node types; also covers `tests/playwright.config.ts`), `tsconfig.infra.json` (`alchemy.run.ts`).
+  A new file outside these is not type-checked or linted with the right types. Server code gets
+  `cloudflare:workers` from the hand-written `src/types/cloudflare-workers.d.ts` (not
+  `@cloudflare/workers-types`, whose globals clash with the DOM lib); D1 results are `unknown` → decode.
 - `npx tsc --version` must show `+effect-tsgo`; if not, re-run `npm install` (the patch was lost).
 - Playwright: on a fresh machine run `npx playwright install chromium`, or set `PW_CHROMIUM_PATH` to an
   existing Chromium executable.
@@ -33,6 +36,11 @@ npm run plan | deploy | destroy                # Alchemy; needs `npx alchemy pro
   header on api.cloudflare.com, clobbering Cloudflare's upload-session JWT — deploy via CI instead.
 
 ## Architecture
+
+**Start mode.** No `index.html` and no client entry: the plugin generates entries from `src/App.tsx`
+(default export) wrapped in `src/Document.tsx` (the full `<html>` with head, fonts and `<HydrationScript />`).
+Pages are server-rendered by the Worker and hydrated. Code that touches `window`/`document` must run in
+effects, `onSettled` or event handlers, or branch on `isServer` — never at module or component top level.
 
 **Single store, no router.** `App.tsx` creates one store (`runtime/state.ts`, `createPortfolioStore`)
 and passes it as `store` to every section component. It holds locale, theme, discipline filter, menu
@@ -45,23 +53,34 @@ compile time with `satisfies ReadonlyArray<typeof XSchema.Encoded>`, then decode
 a key there and TypeScript forces both translations. Bilingual content fields are `{ en, es }` objects
 indexed with `props.store.locale()`. Components must not contain hard-coded user-facing strings.
 
-**Effect services.** `runtime/app-runtime.ts` builds a `ManagedRuntime` from `PreferencesLive` (theme/locale
-in localStorage) and `InquiryLive` (contact form client). Services use Effect 4's
+**Preferences are cookies** (`lao_locale`, `lao_theme`; `src/domain/preferences.ts`), so the server renders
+the visitor's language and theme and hydration matches: `PreferencesService.initial` reads the request
+cookies/`Accept-Language` on the server and `document.cookie` (+ `<html lang>`) on the client. Cookies are
+written only on an explicit toggle; without a theme cookie the client switches to the system theme in
+`onSettled`, and the inline script in `Document.tsx` (which hard-codes the cookie name) paints it first.
+
+**Effect services.** `runtime/app-runtime.ts` builds a `ManagedRuntime` from `PreferencesLive` and
+`InquiryLive` (contact form client). Services use Effect 4's
 `Context.Service<Self, Api>()('id')` + `Layer.succeed`, and are called via `Service.use(...)` through
 `appRuntime.runSync` / `runPromiseExit`. Errors are `Data.TaggedError`s in `domain/errors.ts`; the
 contact form inspects `exit.cause.reasons` to tell validation failures (per-field) from network/server ones.
 
-**One schema, two runtimes.** `src/domain/schemas.ts` is imported by both the browser
-(`services/inquiry.ts`) and the Worker (`worker/index.ts`), so the inquiry is validated identically on
-both sides. Keep it free of DOM/Node imports. `index.html` also has an inline script duplicating the
-localStorage keys (`lao:theme`, `lao:locale`) to apply the theme before first paint — keep them in sync.
+**Contact form = server function.** `src/server/submit-inquiry.ts` (`"use server"`, async exports only)
+is called from `services/inquiry.ts`; the plugin compiles it to an RPC to `/_server` (same-origin
+protected by `@solidjs/web`). It reads the request (IP, language) via `getRequestEvent()` before any
+await and delegates to `src/server/inquiries.ts` (`import 'server-only'`): decode with the shared
+`InquiryRequestSchema`, honeypot (`website`), per-IP-hash rate limit (5/hour), insert into D1. D1 comes
+from `await import('cloudflare:workers')` (externalized in `vite.config.ts`); outside workerd it is
+missing and the function returns `{ ok: false, error: 'unavailable' }`. The result is an
+`InquiryResultSchema` union the client decodes, never trusts. `src/domain/schemas.ts` must stay free
+of DOM/Node imports since both sides use it.
 
-**Cloudflare (`alchemy.run.ts`).** `Cloudflare.Website.Vite` builds the Vite app and deploys it as a Worker
-with static assets; `main: './worker/index.ts'` is the Worker entry, but `runWorkerFirst: ['/api/*']`
-means only `/api/*` executes it — everything else is served from assets (free, not counted against the
-Workers quota). The D1 database `Inquiries` is bound as `env.DB`; `migrations/*.sql` apply in numeric order
-on deploy and on `alchemy dev`. The Worker validates, checks `Origin`, caps body size, drops honeypot
-(`website` field) submissions, rate-limits per SHA-256 IP hash, and inserts into `inquiries`.
+**Cloudflare (`alchemy.run.ts`).** `Cloudflare.Website.Vite` builds both Vite environments and deploys a
+Worker with static assets; with no `main`, the Worker entry is Solid's SSR handler (the `ssr`
+environment's `index`), which renders pages and serves `/_server`. Static files are served from assets
+without invoking the Worker; every page view and form submission counts toward the free 100k
+requests/day. The D1 database `Inquiries` is bound as `env.DB`; `migrations/*.sql` apply in numeric order
+on deploy and on `alchemy dev`.
 Resource names come from the stage (`workerName` / `databaseName` in `alchemy.run.ts`): Worker `lao` and D1
 `lao-inquiries` for `prod` (https://lao.christophstach.workers.dev), `lao-<stage>` / `lao-<stage>-inquiries`
 otherwise. Renaming a D1 database replaces it (data lost) — export rows first.

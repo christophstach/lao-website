@@ -22,7 +22,7 @@
     "import/no-unassigned-import": [
       "warn",
       {
-        "allow": ["**/*.css"]
+        "allow": ["**/*.css", "server-only", "client-only"]
       }
     ],
     "no-underscore-dangle": [

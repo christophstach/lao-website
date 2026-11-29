@@ -10,7 +10,9 @@ import { MovementSection } from './components/MovementSection';
 import { StudioSection } from './components/StudioSection';
 import { createPortfolioStore } from './runtime/state';
 
-export function App() {
+import './styles/global.css';
+
+export default function App() {
   const store = createPortfolioStore();
 
   return (

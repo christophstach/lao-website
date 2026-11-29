@@ -1,17 +1,18 @@
 import { Effect } from 'effect';
-import { createEffect, createMemo, createSignal } from 'solid-js';
+import { createEffect, createMemo, createSignal, onSettled } from 'solid-js';
 
 import { PORTFOLIO_WORKS, UI_COPY } from '../domain/content';
+import type { PreferenceStorageError } from '../domain/errors';
 import type { Discipline, Locale, Theme, WorkItem } from '../domain/schemas';
 import { PreferencesService } from '../services/preferences';
 import { appRuntime } from './app-runtime';
 
 export function createPortfolioStore() {
-  const initialLocale = appRuntime.runSync(PreferencesService.use((prefs) => prefs.loadLocale));
-  const initialTheme = appRuntime.runSync(PreferencesService.use((prefs) => prefs.loadTheme));
+  // Same values on the server and in the hydrating client (both read the preference cookies).
+  const initial = appRuntime.runSync(PreferencesService.use((prefs) => prefs.initial));
 
-  const [locale, setLocale] = createSignal<Locale>(initialLocale);
-  const [theme, setTheme] = createSignal<Theme>(initialTheme);
+  const [locale, setLocale] = createSignal<Locale>(initial.locale);
+  const [theme, setTheme] = createSignal<Theme>(initial.theme);
   const [discipline, setDiscipline] = createSignal<Discipline>('all');
   const [menuOpen, setMenuOpen] = createSignal(false);
   /** id of the work shown in the lightbox, or null when closed. */
@@ -33,19 +34,26 @@ export function createPortfolioStore() {
     return id !== null && !visible.some((work) => work.id === id) ? PORTFOLIO_WORKS : visible;
   });
 
+  // DOM side effects only run in the browser. Preferences are saved only when the visitor
+  // actually chooses (the toggles below), so the system theme keeps applying until then.
   createEffect(theme, (currentTheme) => {
     document.documentElement.dataset.theme = currentTheme;
-    void appRuntime.runPromise(
-      PreferencesService.use((prefs) => prefs.saveTheme(currentTheme)).pipe(Effect.ignore),
-    );
   });
 
   createEffect(locale, (currentLocale) => {
     document.documentElement.lang = currentLocale;
-    void appRuntime.runPromise(
-      PreferencesService.use((prefs) => prefs.saveLocale(currentLocale)).pipe(Effect.ignore),
-    );
   });
+
+  // After hydration, follow the operating system's color scheme unless the visitor chose a theme.
+  // (The inline script in Document.tsx already painted it; this aligns the toggle's label.)
+  onSettled(() => {
+    if (!initial.themeChosen) {
+      setTheme(appRuntime.runSync(PreferencesService.use((prefs) => prefs.systemTheme)));
+    }
+  });
+
+  const save = (effect: Effect.Effect<void, PreferenceStorageError, PreferencesService>) =>
+    void appRuntime.runPromise(effect.pipe(Effect.ignore));
 
   // Lock page scroll while a full-screen overlay is open.
   createEffect(
@@ -57,9 +65,17 @@ export function createPortfolioStore() {
 
   return {
     locale,
-    toggleLocale: () => setLocale((prev) => (prev === 'en' ? 'es' : 'en')),
+    toggleLocale: () => {
+      const next: Locale = locale() === 'en' ? 'es' : 'en';
+      setLocale(next);
+      save(PreferencesService.use((prefs) => prefs.saveLocale(next)));
+    },
     theme,
-    toggleTheme: () => setTheme((prev) => (prev === 'gallery' ? 'stage' : 'gallery')),
+    toggleTheme: () => {
+      const next: Theme = theme() === 'gallery' ? 'stage' : 'gallery';
+      setTheme(next);
+      save(PreferencesService.use((prefs) => prefs.saveTheme(next)));
+    },
     discipline,
     setDiscipline,
     menuOpen,

@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const PORT = 4174;
+/** `alchemy dev`: SSR + server functions in the Workers runtime, with a local D1 database. */
+const PORT = 1337;
 
 export default defineConfig({
   testDir: '.',
@@ -23,9 +24,9 @@ export default defineConfig({
   ],
   webServer: {
     cwd: '..',
-    command: `vite build && vite preview --port ${PORT} --strictPort`,
+    command: 'alchemy dev --no-input',
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
+    timeout: 180_000,
   },
 });

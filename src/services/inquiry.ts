@@ -9,14 +9,12 @@ import {
 } from '../domain/errors';
 import {
   InquiryInputSchema,
-  InquiryReceiptSchema,
+  InquiryResultSchema,
   inquiryFields,
   type InquiryField,
   type InquiryReceipt,
 } from '../domain/schemas';
-
-/** Same-origin API served by the Cloudflare Worker (see worker/index.ts). */
-export const INQUIRY_ENDPOINT = '/api/inquiry';
+import { submitInquiry } from '../server/submit-inquiry';
 
 /** Raw form values: plain strings, validated and narrowed by the service. */
 export interface InquiryFormInput {
@@ -58,29 +56,25 @@ const validate = (input: InquiryFormInput) =>
     );
   });
 
-const post = (body: unknown) =>
+/** HTTP-like status for each server-side failure, used to pick the message to show. */
+const failureStatus = { invalid: 422, rate_limited: 429, unavailable: 503 } as const;
+
+/** Calls the `submitInquiry` server function and checks its answer against the schema. */
+const send = (body: unknown) =>
   Effect.tryPromise({
-    try: (signal) =>
-      fetch(INQUIRY_ENDPOINT, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', accept: 'application/json' },
-        body: JSON.stringify(body),
-        signal,
-      }),
+    // Typed as unknown on purpose: the wire answer is decoded, never trusted.
+    try: (): Promise<unknown> => submitInquiry(body),
     catch: (cause) => new InquiryNetworkError({ cause }),
   }).pipe(
-    Effect.flatMap((response) =>
-      response.ok
-        ? Effect.tryPromise({
-            try: (): Promise<unknown> => response.json(),
-            catch: () => new InquiryRejectedError({ status: response.status }),
-          })
-        : Effect.fail(new InquiryRejectedError({ status: response.status })),
-    ),
-    Effect.flatMap((json) =>
-      Schema.decodeUnknownEffect(InquiryReceiptSchema)(json).pipe(
+    Effect.flatMap((answer) =>
+      Schema.decodeUnknownEffect(InquiryResultSchema)(answer).pipe(
         Effect.mapError(() => new InquiryRejectedError({ status: 502 })),
       ),
+    ),
+    Effect.flatMap((result) =>
+      result.ok
+        ? Effect.succeed(result.receipt)
+        : Effect.fail(new InquiryRejectedError({ status: failureStatus[result.error] })),
     ),
   );
 
@@ -88,7 +82,7 @@ export const InquiryLive = Layer.succeed(InquiryService, {
   submit: (input) =>
     Effect.gen(function* () {
       const inquiry = yield* validate(input);
-      return yield* post({ ...inquiry, website: input.website ?? '' }).pipe(
+      return yield* send({ ...inquiry, website: input.website ?? '' }).pipe(
         // Retry only transient connection failures — never a server rejection.
         Effect.retry({
           schedule: Schedule.exponential('400 millis'),
