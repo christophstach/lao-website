@@ -18,7 +18,8 @@
     "plan": "alchemy plan",
     "deploy": "alchemy deploy",
     "destroy": "alchemy destroy",
-    "test:a11y": "playwright test"
+    "test:a11y": "playwright test",
+    "prepare": "effect-tsgo patch --typescript --oxlint"
   },
   "dependencies": {
     "@solidjs/web": "^2.0.4",
@@ -32,13 +33,15 @@
     "@babel/core": "^8.1.4",
     "@cloudflare/workers-types": "^5.20261129.1",
     "@effect/platform-node": "^4.1.7",
+    "@effect/tsgo": "0.74.1",
     "@playwright/test": "^1.65.1",
     "@solidjs/babel-plugin": "^2.0.3",
     "@solidjs/vite-plugin": "^3.0.1",
     "@types/node": "^26.6.11",
     "alchemy": "^2.0.0-beta.87",
     "oxfmt": "^0.80.0",
-    "oxlint": "^1.95.0",
+    "oxlint": "1.95.0",
+    "oxlint-tsgolint": "7.0.2009",
     "typescript": "^7.0.2",
     "vite": "^8.4.0"
   },

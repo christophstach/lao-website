@@ -1,5 +1,5 @@
 import { Exit } from 'effect';
-import { createSignal, For, Show } from 'solid-js';
+import { createMemo, createSignal, For, Show } from 'solid-js';
 
 import { CONTACT } from '../domain/content';
 import type { InquiryError } from '../domain/errors';
@@ -43,12 +43,16 @@ export function ContactSection(props: ContactSectionProps) {
     }
   };
 
-  const handleSubmit = async (event: SubmitEvent) => {
+  const handleSubmit = async (event: SubmitEvent & { readonly currentTarget: HTMLFormElement }) => {
     event.preventDefault();
     if (status().kind === 'sending') return;
-    const form = event.currentTarget as HTMLFormElement;
+    const form = event.currentTarget;
     const data = new FormData(form);
-    const text = (key: string) => String(data.get(key) ?? '');
+    /** FormData entries can be files; every field here is text. */
+    const text = (key: string) => {
+      const value = data.get(key);
+      return typeof value === 'string' ? value : '';
+    };
 
     setStatus({ kind: 'sending' });
     const exit = await appRuntime.runPromiseExit(
@@ -56,7 +60,7 @@ export function ContactSection(props: ContactSectionProps) {
         service.submit({
           name: text('name'),
           email: text('email'),
-          category: text('category') as InquiryCategory,
+          category: text('category'),
           message: text('message'),
           website: text('website'),
         }),
@@ -76,7 +80,8 @@ export function ContactSection(props: ContactSectionProps) {
       setInvalid(error.fields);
       setStatus({ kind: 'idle' });
       const first = error.fields[0];
-      if (first) (form.elements.namedItem(first) as HTMLElement | null)?.focus();
+      const field = first === undefined ? null : form.elements.namedItem(first);
+      if (field instanceof HTMLElement) field.focus();
       return;
     }
     setStatus({
@@ -86,11 +91,21 @@ export function ContactSection(props: ContactSectionProps) {
     });
   };
 
-  const failureMessage = (failed: Extract<Status, { kind: 'failed' }>) => {
+  /** Narrowed views of the status, so the template needs no casts. */
+  const sent = createMemo(() => {
+    const current = status();
+    return current.kind === 'sent' ? current : undefined;
+  });
+  const failed = createMemo(() => {
+    const current = status();
+    return current.kind === 'failed' ? current : undefined;
+  });
+
+  const failureMessage = (failure: Extract<Status, { kind: 'failed' }>) => {
     const errors = t().errors;
-    if (failed.error === 'InquiryTimeoutError') return errors.timeout;
-    if (failed.error === 'InquiryNetworkError') return errors.network;
-    return failed.status === 429 ? errors.rateLimited : errors.rejected;
+    if (failure.error === 'InquiryTimeoutError') return errors.timeout;
+    if (failure.error === 'InquiryNetworkError') return errors.network;
+    return failure.status === 429 ? errors.rateLimited : errors.rejected;
   };
 
   return (
@@ -220,28 +235,16 @@ export function ContactSection(props: ContactSectionProps) {
             </div>
 
             <div aria-live="polite">
-              <Show
-                when={
-                  status().kind === 'sent'
-                    ? (status() as Extract<Status, { kind: 'sent' }>)
-                    : undefined
-                }
-              >
-                {(sent) => (
+              <Show when={sent()}>
+                {(receipt) => (
                   <div class="form-feedback form-feedback--success">
-                    {t().success(sent().receipt.referenceId)}
+                    {t().success(receipt().receipt.referenceId)}
                   </div>
                 )}
               </Show>
-              <Show
-                when={
-                  status().kind === 'failed'
-                    ? (status() as Extract<Status, { kind: 'failed' }>)
-                    : undefined
-                }
-              >
-                {(failed) => (
-                  <div class="form-feedback form-feedback--error">{failureMessage(failed())}</div>
+              <Show when={failed()}>
+                {(failure) => (
+                  <div class="form-feedback form-feedback--error">{failureMessage(failure())}</div>
                 )}
               </Show>
             </div>

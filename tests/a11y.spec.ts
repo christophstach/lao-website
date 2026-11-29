@@ -5,7 +5,7 @@
  *
  *   npm run test:a11y
  */
-import AxeBuilder from '@axe-core/playwright';
+import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 const THEMES = ['gallery', 'stage'] as const;
@@ -27,13 +27,14 @@ const open = async (page: Page, theme: Theme, locale: Locale) => {
   await expect(page.locator('h1')).toBeVisible();
   // Let fonts and lazy images settle so contrast is measured on the final rendering.
   await page.evaluate(() => document.fonts.ready);
-  await page.evaluate(async () => {
-    for (let y = 0; y < document.body.scrollHeight; y += window.innerHeight) {
-      window.scrollTo(0, y);
-      await new Promise((r) => setTimeout(r, 30));
-    }
-    window.scrollTo(0, 0);
-  });
+  await page.evaluate(() =>
+    Promise.all(
+      Array.from(document.images, (img) => {
+        img.loading = 'eager';
+        return img.decode().catch(() => undefined);
+      }),
+    ),
+  );
 };
 
 /** Fail with a readable list: rule, impact, help text and the offending elements. */

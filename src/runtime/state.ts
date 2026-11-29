@@ -7,8 +7,8 @@ import { PreferencesService } from '../services/preferences';
 import { appRuntime } from './app-runtime';
 
 export function createPortfolioStore() {
-  const initialLocale = appRuntime.runSync(PreferencesService.use((prefs) => prefs.loadLocale()));
-  const initialTheme = appRuntime.runSync(PreferencesService.use((prefs) => prefs.loadTheme()));
+  const initialLocale = appRuntime.runSync(PreferencesService.use((prefs) => prefs.loadLocale));
+  const initialTheme = appRuntime.runSync(PreferencesService.use((prefs) => prefs.loadTheme));
 
   const [locale, setLocale] = createSignal<Locale>(initialLocale);
   const [theme, setTheme] = createSignal<Theme>(initialTheme);

@@ -115,7 +115,7 @@ const RAW_WORKS = [
     },
     portrait: false,
   },
-];
+] satisfies ReadonlyArray<typeof WorkItemSchema.Encoded>;
 
 const RAW_ARCHIVE = [
   {
@@ -157,14 +157,14 @@ const RAW_ARCHIVE = [
     },
     venue: '[City]',
   },
-];
+] satisfies ReadonlyArray<typeof ExhibitionItemSchema.Encoded>;
 
 /** Content is decoded once at startup: a typo or missing translation fails loudly. */
-export const PORTFOLIO_WORKS: ReadonlyArray<WorkItem> = Schema.decodeUnknownSync(
+export const PORTFOLIO_WORKS: ReadonlyArray<WorkItem> = Schema.decodeSync(
   Schema.Array(WorkItemSchema),
 )(RAW_WORKS);
 
-export const GALLERY_ARCHIVE: ReadonlyArray<ExhibitionItem> = Schema.decodeUnknownSync(
+export const GALLERY_ARCHIVE: ReadonlyArray<ExhibitionItem> = Schema.decodeSync(
   Schema.Array(ExhibitionItemSchema),
 )(RAW_ARCHIVE);
 

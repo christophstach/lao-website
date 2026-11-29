@@ -33,12 +33,23 @@ Cloudflare account.
 ## Quality checks
 
 ```bash
-npm run check      # typecheck (site, worker, infra) + oxlint + oxfmt --check
+npm run check      # typecheck (site, worker, tests, infra) + oxlint + oxfmt --check
 npm run lint:fix
 npm run format
 npm run build
 npm run test:a11y  # accessibility tests in a real browser (see below)
 ```
+
+## Type safety
+
+- `typescript` is patched by `@effect/tsgo` (the `prepare` script runs `effect-tsgo patch` on
+  every `npm install`), so `tsc` reports Effect-specific diagnostics alongside normal type
+  errors. `npx tsc --version` shows `…+effect-tsgo…` when the patch is active.
+- All four tsconfigs (site, Worker, tests, Alchemy) load the `@effect/language-service` plugin.
+- oxlint runs type-aware with Effect's `recommended` preset, and forbids type assertions
+  (`as`) and non-null assertions (`!`): narrow with type guards or decode with `Schema`.
+- In VS Code, install the TypeScript 7 (native preview) extension; `.vscode/settings.json`
+  already points it at the patched compiler.
 
 ## Accessibility checks
 

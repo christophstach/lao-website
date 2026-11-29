@@ -75,7 +75,7 @@ const readBody = (request: Request) =>
       return yield* new HttpError({ status: 413, code: 'payload_too_large' });
     }
     return yield* Effect.try({
-      try: () => JSON.parse(text) as unknown,
+      try: (): unknown => JSON.parse(text),
       catch: () => new HttpError({ status: 400, code: 'invalid_json' }),
     });
   });

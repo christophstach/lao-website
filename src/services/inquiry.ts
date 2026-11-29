@@ -12,17 +12,23 @@ import {
   InquiryReceiptSchema,
   inquiryFields,
   type InquiryField,
-  type InquiryInput,
   type InquiryReceipt,
 } from '../domain/schemas';
 
 /** Same-origin API served by the Cloudflare Worker (see worker/index.ts). */
 export const INQUIRY_ENDPOINT = '/api/inquiry';
 
+/** Raw form values: plain strings, validated and narrowed by the service. */
+export interface InquiryFormInput {
+  readonly name: string;
+  readonly email: string;
+  readonly category: string;
+  readonly message: string;
+  readonly website?: string;
+}
+
 export interface InquiryServiceApi {
-  readonly submit: (
-    input: InquiryInput & { readonly website?: string },
-  ) => Effect.Effect<InquiryReceipt, InquiryError>;
+  readonly submit: (input: InquiryFormInput) => Effect.Effect<InquiryReceipt, InquiryError>;
 }
 
 export class InquiryService extends Context.Service<InquiryService, InquiryServiceApi>()(
@@ -35,7 +41,7 @@ export const isFieldValid = (field: InquiryField, value: string) =>
   Schema.is(inquiryFields[field])(value.trim());
 
 /** Validate every field at once, so the form can flag all problems together. */
-const validate = (input: InquiryInput) =>
+const validate = (input: InquiryFormInput) =>
   Effect.gen(function* () {
     const normalized = {
       name: input.name.trim(),
@@ -66,7 +72,7 @@ const post = (body: unknown) =>
     Effect.flatMap((response) =>
       response.ok
         ? Effect.tryPromise({
-            try: () => response.json() as Promise<unknown>,
+            try: (): Promise<unknown> => response.json(),
             catch: () => new InquiryRejectedError({ status: response.status }),
           })
         : Effect.fail(new InquiryRejectedError({ status: response.status })),

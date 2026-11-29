@@ -1,5 +1,6 @@
 {
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "$schema": "./node_modules/@effect/tsgo/oxlint-schema.json",
+  "extends": ["./node_modules/@effect/tsgo/oxlint-presets/recommended.json"],
   "plugins": ["typescript", "unicorn", "oxc", "import", "jsx-a11y"],
   "categories": {
     "correctness": "error",
@@ -31,7 +32,14 @@
       }
     ],
     "unicorn/consistent-function-scoping": "off",
-    "jsx-a11y/anchor-ambiguous-text": "error"
+    "jsx-a11y/anchor-ambiguous-text": "error",
+    "typescript/consistent-type-assertions": [
+      "error",
+      {
+        "assertionStyle": "never"
+      }
+    ],
+    "typescript/no-non-null-assertion": "error"
   },
   "ignorePatterns": ["dist/**", "node_modules/**", "public/**", ".alchemy/**"]
 }
