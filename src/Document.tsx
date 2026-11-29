@@ -1,5 +1,6 @@
 import { HydrationScript, getRequestEvent, isServer } from '@solidjs/web';
 import type { JSX } from '@solidjs/web';
+import { For } from 'solid-js';
 
 import { appRuntime } from './runtime/app-runtime';
 import { PreferencesService } from './services/preferences';
@@ -11,8 +12,10 @@ import { THEME_COOKIE } from './shared/preferences';
  */
 const themeScript = `(function(){try{var m=document.cookie.match(/(?:^|; )${THEME_COOKIE}=([^;]*)/);var t=m&&m[1];if(t!=='gallery'&&t!=='stage'){t=matchMedia('(prefers-color-scheme: dark)').matches?'stage':'gallery';}document.documentElement.dataset.theme=t;}catch(e){}})();`;
 
-const FONTS =
-  'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap';
+const PRELOADED_FONTS = [
+  '/fonts/cormorant-garamond-latin.woff2',
+  '/fonts/plus-jakarta-sans-latin.woff2',
+];
 
 /**
  * The CSP nonce that `src/server/middleware.ts` puts on the request event, for the inline
@@ -45,9 +48,11 @@ export default function Document(props: DocumentProps) {
         <meta property="profile:last_name" content="de la O" />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
-        <link href={FONTS} rel="stylesheet" />
+        {/* The fonts the first screen uses (src/styles/fonts.css), fetched with the page so the
+            text paints in them without a later swap (which would shift the layout). */}
+        <For each={PRELOADED_FONTS}>
+          {(font) => <link rel="preload" href={font} as="font" type="font/woff2" crossorigin="" />}
+        </For>
         <script nonce={scriptNonce()} innerHTML={themeScript} />
         <HydrationScript />
       </head>

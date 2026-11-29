@@ -1,5 +1,6 @@
 import { PORTFOLIO_WORKS } from '../content/works';
 import { usePortfolioStore } from '../store/portfolio-store';
+import { Photo } from './Photo';
 
 const FEATURED_ID = 'study-03';
 const featured = PORTFOLIO_WORKS.find((w) => w.id === FEATURED_ID);
@@ -18,14 +19,13 @@ export function StudioSection() {
         </div>
 
         <div class="gallery-feature">
-          <img
+          <Photo
             class="gallery-feature__image gallery-feature__image--portrait"
             src={featured?.image ?? '/images/studio-canvas.jpg'}
+            slot="feature"
             alt={featured?.alt[store.locale()] ?? ''}
             width="928"
             height="1152"
-            loading="lazy"
-            decoding="async"
           />
           <div>
             <blockquote class="statement-quote">{store.copy().sections.studio.quote}</blockquote>

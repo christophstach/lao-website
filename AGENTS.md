@@ -47,7 +47,11 @@ npm run plan | deploy | destroy                # Alchemy; needs `npx alchemy pro
 `src/server/middleware.ts` (`start.middleware`) sets a per-request CSP nonce (`event.nonce`) and security
 headers on every Worker response; any inline `<script>` must carry that nonce (see `scriptNonce` in
 `Document.tsx`) or the browser blocks it. `@solidjs/start-devtools` adds a dev-only toolbar automatically.
-Pages are server-rendered by the Worker and hydrated. Code that touches `window`/`document` must run in
+Pages are server-rendered by the Worker and hydrated **on the first interaction**: `src/client-setup.ts`
+(`start.clientSetup` in `vite.config.ts`) holds `hydrate()` until the first `click`/`keydown`/`focusin`/`input`
+(captured on `window`, so that very event already reaches the hydrated page). Until then the page is the
+server HTML: anything that must happen at load has to work without the app (CSS, native links, the inline
+theme script). Code that touches `window`/`document` must run in
 effects, `onSettled` or event handlers, or branch on `isServer` — never at module or component top level.
 
 **Router: one URL per language.** `App.tsx` renders the `@solidjs/router` instance from `src/router.ts`
@@ -90,8 +94,18 @@ X/Twitter card tags with absolute URLs, and a JSON-LD graph (`structuredData`: W
 Person with Instagram `sameAs`, one CreativeWork/VisualArtwork per work) as a `<script
 type="application/ld+json">` — a data block, so the CSP nonce is not needed; `jsonForScript` escapes `<`.
 The middleware answers `/robots.txt` and `/sitemap.xml` (all language pages with `hreflang`
-alternates) itself, built from the request origin like the canonical links. Images in
-`public/images/` are recompressed progressive JPEGs (quality 80); keep new ones similarly small.
+alternates) itself, built from the request origin like the canonical links.
+
+**Performance (Lighthouse 100 on mobile and desktop; keep it there).** Photos render through
+`components/Photo.tsx` (`<picture>`, `display: contents`): each image in `public/images/` exists as the
+original JPEG (progressive, q80), a 680px copy `<name>-680.jpg`, and AVIF versions of both (q60); register
+the original's width in `src/content/images.ts`, which also holds the `sizes` per layout slot. Only the hero
+photo is `priority` (eager, `fetchpriority="high"`); it is the LCP element, so never hide it at load
+(no opacity/clip animation on it or its ancestors). Fonts are self-hosted variable WOFF2 subsets in
+`public/fonts/` (`src/styles/fonts.css`, OFL; no Google Fonts request); `Document.tsx` preloads only the
+two whose swap would shift the hero (Cormorant normal, Plus Jakarta). Sections below the hero use
+`content-visibility: auto`. Measure with a production build (`npm run build && npx vite preview`) behind
+compression and some latency; plain localhost skews Lighthouse's simulation.
 
 **Preferences are cookies** (`lao_locale`, `lao_theme`; `src/shared/preferences.ts`). The language is
 the URL's; `lao_locale` only remembers an explicit switch (for the `/` redirect and the 404 page's
@@ -151,8 +165,8 @@ live in `src/styles/components/` (one file per component/section, each with its 
 imported in cascade order by `global.css`) and must use semantic/component tokens, never `--palette-*`. Contrast is enforced by the
 axe tests; `--palette-stone-500` was darkened specifically to pass 4.5:1.
 
-**Motion** (`src/styles/motion.css` keyframes + per-component rules): the hero entrance (CSS only, runs
-before hydration), scroll reveals (`animation-timeline: view()` inside `@supports`), drawn link
+**Motion** (`src/styles/motion.css` keyframes + per-component rules): the hero entrance (CSS only: text
+rises in, the photo settles from `scale: 1.06` while fully visible), scroll reveals (`animation-timeline: view()` inside `@supports`), drawn link
 underlines, and view transitions via `withViewTransition(kind, update)` in `components/view-transition.ts`
 (it sets `<html data-transition=kind>` for CSS, `flush()`es Solid's updates, skips for reduced motion):
 `filter` (cards named `work-<id>`), `lightbox` (grid picture ↔ lightbox picture share `lightbox-image`;

@@ -15,15 +15,10 @@
   }
 }
 
-/* The hero photograph: a curtain rising from the stage floor. */
-@keyframes curtain-up {
+/* The hero photograph settles into place (it stays fully visible: it is the LCP element). */
+@keyframes settle {
   from {
-    clip-path: inset(100% 0 0 0);
-    scale: 1.08;
-  }
-  to {
-    clip-path: inset(0);
-    scale: 1;
+    scale: 1.06;
   }
 }
 

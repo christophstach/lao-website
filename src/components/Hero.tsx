@@ -2,6 +2,7 @@ import { For } from 'solid-js';
 
 import { PORTFOLIO_WORKS } from '../content/works';
 import { usePortfolioStore } from '../store/portfolio-store';
+import { Photo } from './Photo';
 
 const heroAlt = PORTFOLIO_WORKS.find((w) => w.image === '/images/hero-movement.jpg')?.alt;
 
@@ -37,12 +38,13 @@ export function Hero() {
         </div>
 
         <figure class="hero__plate">
-          <img
+          <Photo
             src="/images/hero-movement.jpg"
+            slot="hero"
             alt={heroAlt?.[store.locale()] ?? ''}
             width="928"
             height="1152"
-            fetchpriority="high"
+            priority
           />
           <figcaption class="hero__caption">
             <span>{store.copy().hero.plateCaption}</span>

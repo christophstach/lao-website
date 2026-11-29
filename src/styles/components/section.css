@@ -2,6 +2,11 @@
 .section {
   padding-block: clamp(4rem, 9vh, 7.5rem);
   border-bottom: 1px solid var(--color-border);
+  /* Sections below the fold skip layout and paint until they approach the viewport (the first
+     paint lays out only the hero); the remembered or estimated height keeps the scrollbar steady.
+     Content stays in the accessibility tree and find-in-page. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1000px;
 }
 
 .section__header {

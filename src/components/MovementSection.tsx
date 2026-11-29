@@ -2,6 +2,7 @@ import { flush, For } from 'solid-js';
 
 import type { Discipline } from '../shared/schemas';
 import { usePortfolioStore } from '../store/portfolio-store';
+import { Photo } from './Photo';
 import { withViewTransition } from './view-transition';
 
 const DISCIPLINES: ReadonlyArray<Discipline> = [
@@ -64,8 +65,9 @@ export function MovementSection() {
                   }}
                   aria-label={`${store.copy().a11y.inspect}: ${work.title[store.locale()]}`}
                 >
-                  <img
+                  <Photo
                     src={work.image}
+                    slot="card"
                     alt={work.alt[store.locale()]}
                     style={{
                       'view-transition-name':
@@ -73,8 +75,6 @@ export function MovementSection() {
                           ? 'lightbox-image'
                           : 'none',
                     }}
-                    loading="lazy"
-                    decoding="async"
                   />
                 </button>
                 <div class="work-card__body">

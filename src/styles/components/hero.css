@@ -110,8 +110,9 @@
 }
 
 /*
- * Entrance on first paint (CSS only, so it runs before hydration and nothing restarts after):
- * the text rises in one line after another, the photograph is revealed like a curtain going up.
+ * Entrance on first paint (CSS only): the text rises in line by line and the photograph settles
+ * from slightly enlarged. The photograph is visible from the first frame (no opacity or clip):
+ * it is the page's Largest Contentful Paint, which counts only once it can be seen.
  */
 @media (prefers-reduced-motion: no-preference) {
   .hero__eyebrow,
@@ -133,17 +134,11 @@
     animation-delay: calc(var(--stagger) * 3);
   }
 
-  .hero__plate {
-    animation: fade-in var(--duration-base) var(--ease-allegro) backwards;
-  }
-
   .hero__plate img {
-    animation: curtain-up calc(var(--duration-entrance) * 1.3) var(--ease-adagio) var(--stagger)
-      backwards;
+    animation: settle calc(var(--duration-entrance) * 1.6) var(--ease-adagio) backwards;
   }
 
   .hero__caption {
-    animation: fade-in var(--duration-base) var(--ease-allegro)
-      calc(var(--stagger) * 2 + var(--duration-entrance)) backwards;
+    animation: fade-in var(--duration-base) var(--ease-allegro) var(--duration-entrance) backwards;
   }
 }

@@ -2,6 +2,7 @@ import { For } from 'solid-js';
 
 import { GALLERY_ARCHIVE, PORTFOLIO_WORKS } from '../content/works';
 import { usePortfolioStore } from '../store/portfolio-store';
+import { Photo } from './Photo';
 
 const galleryAlt = PORTFOLIO_WORKS.find((w) => w.image === '/images/gallery-space.jpg')?.alt;
 
@@ -19,14 +20,13 @@ export function GallerySection() {
         </div>
 
         <div class="gallery-feature">
-          <img
+          <Photo
             class="gallery-feature__image"
             src="/images/gallery-space.jpg"
+            slot="feature"
             alt={galleryAlt?.[store.locale()] ?? ''}
             width="1376"
             height="768"
-            loading="lazy"
-            decoding="async"
           />
           <div>
             <p class="work-card__desc">{store.copy().sections.gallery.body}</p>
