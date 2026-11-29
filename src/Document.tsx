@@ -38,10 +38,13 @@ export default function Document(props: DocumentProps) {
       <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        {/* Title, description, Open Graph text and theme-color come from App's useHead (per locale). */}
-        <meta property="og:type" content="website" />
-        <meta property="og:image" content="/images/hero-movement.jpg" />
+        {/* Title, description, Open Graph, structured data and theme-color come from
+            SiteLayout's useHead (per locale, with absolute URLs). */}
+        <meta property="og:type" content="profile" />
+        <meta property="profile:first_name" content="María" />
+        <meta property="profile:last_name" content="de la O" />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
         <link href={FONTS} rel="stylesheet" />

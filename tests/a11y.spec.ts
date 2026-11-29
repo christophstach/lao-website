@@ -208,3 +208,30 @@ test.describe('language URLs', () => {
     });
   }
 });
+
+test.describe('search engines', () => {
+  test('robots.txt and sitemap.xml use the request origin', async ({ request }) => {
+    const robots = await request.get('/robots.txt');
+    expect(robots.status()).toBe(200);
+    expect(await robots.text()).toContain(`Sitemap: ${BASE_URL}/sitemap.xml`);
+
+    const sitemap = await request.get('/sitemap.xml');
+    expect(sitemap.status()).toBe(200);
+    expect(sitemap.headers()['content-type']).toContain('application/xml');
+    expect(await sitemap.text()).toContain(`<loc>${BASE_URL}/ca</loc>`);
+  });
+
+  test('pages carry structured data and absolute preview images', async ({ page }) => {
+    await open(page, 'gallery', 'en');
+    const json = await page.locator('script[type="application/ld+json"]').textContent();
+    expect(JSON.stringify(JSON.parse(json ?? 'null'))).toContain('"@type":"Person"');
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+      'content',
+      `${BASE_URL}/images/og-image.jpg`,
+    );
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+      'content',
+      /max-image-preview:large/,
+    );
+  });
+});

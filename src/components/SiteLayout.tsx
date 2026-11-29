@@ -4,6 +4,7 @@ import type { HeadTag, JSX } from '@solidjs/web';
 import { UI_COPY } from '../domain/content';
 import { INTERNATIONAL_LOCALE, LOCALES, THEME_COLOR } from '../domain/preferences';
 import type { Locale } from '../domain/schemas';
+import { OG_IMAGE, SITE_NAME, jsonForScript, structuredData } from '../domain/seo';
 import { PortfolioContext, createPortfolioStore } from '../runtime/state';
 import { Footer } from './Footer';
 import { Header } from './Header';
@@ -36,6 +37,7 @@ export function SiteLayout(props: SiteLayoutProps) {
       ];
     }
     const url = (locale: Locale) => store.origin + store.localePath(locale);
+    const image = store.origin + OG_IMAGE.path;
     const alternates = LOCALES.map((locale): HeadTag => ({
       tag: 'link',
       props: { rel: 'alternate', hreflang: locale, href: url(locale) },
@@ -44,6 +46,10 @@ export function SiteLayout(props: SiteLayoutProps) {
     return [
       { tag: 'title', props: { children: copy.meta.title } },
       { tag: 'meta', props: { name: 'description', content: copy.meta.description } },
+      {
+        tag: 'meta',
+        props: { name: 'robots', content: 'index, follow, max-image-preview:large' },
+      },
       { tag: 'link', props: { rel: 'canonical', href: url(store.locale()) } },
       ...alternates,
       {
@@ -52,6 +58,7 @@ export function SiteLayout(props: SiteLayoutProps) {
         key: 'hreflang:x-default',
       },
       { tag: 'meta', props: { property: 'og:url', content: url(store.locale()) } },
+      { tag: 'meta', props: { property: 'og:site_name', content: SITE_NAME } },
       { tag: 'meta', props: { property: 'og:title', content: copy.meta.ogTitle } },
       { tag: 'meta', props: { property: 'og:description', content: copy.meta.ogDescription } },
       { tag: 'meta', props: { property: 'og:locale', content: copy.meta.ogLocale } },
@@ -60,6 +67,23 @@ export function SiteLayout(props: SiteLayoutProps) {
         props: { property: 'og:locale:alternate', content: UI_COPY[locale].meta.ogLocale },
         key: `og:locale:alternate:${locale}`,
       })),
+      { tag: 'meta', props: { property: 'og:image', content: image } },
+      { tag: 'meta', props: { property: 'og:image:width', content: String(OG_IMAGE.width) } },
+      { tag: 'meta', props: { property: 'og:image:height', content: String(OG_IMAGE.height) } },
+      { tag: 'meta', props: { property: 'og:image:alt', content: copy.meta.ogImageAlt } },
+      { tag: 'meta', props: { name: 'twitter:card', content: 'summary_large_image' } },
+      { tag: 'meta', props: { name: 'twitter:title', content: copy.meta.ogTitle } },
+      { tag: 'meta', props: { name: 'twitter:description', content: copy.meta.ogDescription } },
+      { tag: 'meta', props: { name: 'twitter:image', content: image } },
+      { tag: 'meta', props: { name: 'twitter:image:alt', content: copy.meta.ogImageAlt } },
+      {
+        tag: 'script',
+        props: {
+          type: 'application/ld+json',
+          children: jsonForScript(structuredData(store.origin, store.locale())),
+        },
+        key: 'structured-data',
+      },
       themeColor,
     ];
   });

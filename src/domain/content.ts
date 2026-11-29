@@ -206,6 +206,10 @@ export interface UiCopy {
     readonly ogDescription: string;
     /** Open Graph locale, e.g. `en_US`. */
     readonly ogLocale: string;
+    /** Alt text of the link-preview image (`og:image:alt`, `twitter:image:alt`). */
+    readonly ogImageAlt: string;
+    /** María's professions, for the structured data (schema.org `Person.jobTitle`). */
+    readonly jobTitles: ReadonlyArray<string>;
   };
   readonly skipToContent: string;
   readonly menuLabel: string;
@@ -307,6 +311,13 @@ export const UI_COPY: Readonly<Record<Locale, UiCopy>> = {
       ogTitle: 'María de la O (La O)',
       ogDescription: 'Ballet & contemporary dancer, visual artist, and art gallery collaborator.',
       ogLocale: 'en_US',
+      ogImageAlt: 'Flowing silk casting a sculptural shadow across a warm limestone wall',
+      jobTitles: [
+        'Ballet dancer',
+        'Contemporary dancer',
+        'Visual artist',
+        'Art gallery collaborator',
+      ],
     },
     skipToContent: 'Skip to content',
     menuLabel: 'Menu',
@@ -446,6 +457,14 @@ export const UI_COPY: Readonly<Record<Locale, UiCopy>> = {
       ogDescription:
         'Bailarina de ballet y danza contemporánea, artista visual y colaboradora de galerías de arte.',
       ogLocale: 'es_ES',
+      ogImageAlt:
+        'Seda en movimiento proyectando una sombra escultórica sobre un muro de piedra cálida',
+      jobTitles: [
+        'Bailarina de ballet',
+        'Bailarina de danza contemporánea',
+        'Artista visual',
+        'Colaboradora de galería de arte',
+      ],
     },
     skipToContent: 'Saltar al contenido',
     menuLabel: 'Menú',
@@ -587,6 +606,13 @@ export const UI_COPY: Readonly<Record<Locale, UiCopy>> = {
       ogDescription:
         "Ballarina de ballet i dansa contemporània, artista visual i col·laboradora de galeries d'art.",
       ogLocale: 'ca_ES',
+      ogImageAlt: 'Seda en moviment projectant una ombra escultòrica sobre un mur de pedra càlida',
+      jobTitles: [
+        'Ballarina de ballet',
+        'Ballarina de dansa contemporània',
+        'Artista visual',
+        "Col·laboradora de galeria d'art",
+      ],
     },
     skipToContent: 'Salta al contingut',
     menuLabel: 'Menú',

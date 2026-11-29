@@ -82,6 +82,15 @@ a key there and TypeScript forces every translation. Localized content fields ar
 objects (`LocalizedTextSchema`) indexed with `store.locale()`. The Catalan texts were drafted without a
 native speaker: have them proofread. Components must not contain hard-coded user-facing strings.
 
+**SEO** lives in `src/domain/seo.ts` (pure, shared): `SiteLayout`'s `useHead` adds `robots`
+(`max-image-preview:large`), Open Graph incl. `og:image` (`public/images/og-image.jpg`, 1200×630) and
+X/Twitter card tags with absolute URLs, and a JSON-LD graph (`structuredData`: WebSite, ProfilePage,
+Person with Instagram `sameAs`, one CreativeWork/VisualArtwork per work) as a `<script
+type="application/ld+json">` — a data block, so the CSP nonce is not needed; `jsonForScript` escapes `<`.
+The middleware answers `/robots.txt` and `/sitemap.xml` (all language pages with `hreflang`
+alternates) itself, built from the request origin like the canonical links. Images in
+`public/images/` are recompressed progressive JPEGs (quality 80); keep new ones similarly small.
+
 **Preferences are cookies** (`lao_locale`, `lao_theme`; `src/domain/preferences.ts`). The language is
 the URL's; `lao_locale` only remembers an explicit switch (for the `/` redirect and the 404 page's
 language). `PreferencesLive` is `PreferencesServerLive` or `PreferencesBrowserLive`, picked by `isServer`

@@ -8,6 +8,7 @@ import {
   localeFromAcceptLanguage,
   parsePreferenceCookies,
 } from '../domain/preferences';
+import { robotsTxt, sitemapXml } from '../domain/seo';
 
 /**
  * Start-mode middleware (`start.middleware` in vite.config.ts): fronts every request the
@@ -72,9 +73,32 @@ const redirect = (location: string, status: 301 | 302) =>
     headers: { location, vary: 'Cookie, Accept-Language' },
   });
 
+/**
+ * `/robots.txt` and `/sitemap.xml`, answered here rather than as static files so their
+ * absolute URLs carry the origin of whichever stage (or local server) is asked.
+ */
+const crawlerFile = (request: Request): Response | undefined => {
+  if (request.method !== 'GET' && request.method !== 'HEAD') return undefined;
+  const url = new URL(request.url);
+  const file =
+    url.pathname === '/robots.txt'
+      ? { body: robotsTxt(url.origin), type: 'text/plain; charset=utf-8' }
+      : url.pathname === '/sitemap.xml'
+        ? { body: sitemapXml(url.origin), type: 'application/xml; charset=utf-8' }
+        : undefined;
+  if (file === undefined) return undefined;
+  return new Response(request.method === 'HEAD' ? null : file.body, {
+    headers: {
+      'content-type': file.type,
+      'cache-control': 'public, max-age=3600',
+      ...SECURITY_HEADERS,
+    },
+  });
+};
+
 const middleware: StartMiddleware = async (event, next) => {
-  const redirected = languageRedirect(event.request);
-  if (redirected) return redirected;
+  const served = crawlerFile(event.request) ?? languageRedirect(event.request);
+  if (served) return served;
 
   // The render reads the nonce, so it must be on the event before next().
   const nonce = crypto.randomUUID();
