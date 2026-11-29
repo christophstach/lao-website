@@ -164,6 +164,6 @@ Switches must be exhaustive. `jsx-a11y` rules (all 36) are on as well.
 
 ## Placeholders
 
-`CONTACT` (email, Instagram), `[Gallery Name]`, `[Venue]`, `[City]` and the bracketed biography in
+`CONTACT.email` (the Instagram handle `mariadelao.dc` is real), `[Gallery Name]`, `[Venue]`, `[City]` and the bracketed biography in
 `content.ts` are placeholders awaiting María's real details; images in `public/images/` are stand-ins
 (the hero image is reused as work 01).

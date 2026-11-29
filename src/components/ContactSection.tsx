@@ -145,7 +145,7 @@ export function ContactSection() {
               <dd>
                 <a
                   class="directional-link"
-                  href={`https://instagram.com/${CONTACT.instagram}`}
+                  href={`https://www.instagram.com/${CONTACT.instagram}/`}
                   target="_blank"
                   rel="noopener noreferrer"
                 >

@@ -10,12 +10,12 @@ import {
 } from './schemas';
 
 /**
- * Contact details shown on the site. Placeholders — replace with María's real
- * address and handle before launch.
+ * Contact details shown on the site. The Instagram handle is María's real
+ * profile; the email address is still a placeholder.
  */
 export const CONTACT = {
   email: 'hello@mariadelao.art',
-  instagram: 'lao.art',
+  instagram: 'mariadelao.dc',
 } as const;
 
 const RAW_WORKS = [
