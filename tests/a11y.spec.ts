@@ -12,7 +12,7 @@ import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 const THEMES = ['gallery', 'stage'] as const;
-const LOCALES = ['en', 'es'] as const;
+const LOCALES = ['es', 'en'] as const;
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
 
 type Theme = (typeof THEMES)[number];
@@ -20,15 +20,19 @@ type Locale = (typeof LOCALES)[number];
 
 const BASE_URL = 'http://localhost:1337';
 
-/** Each language has its own URL (src/router.ts). */
-const LOCALE_PATH: Readonly<Record<Locale, string>> = { en: '/', es: '/es' };
+/** Each language has its own URL: Spanish is the main language at `/` (src/domain/preferences.ts). */
+const LOCALE_PATH: Readonly<Record<Locale, string>> = { es: '/', en: '/en' };
 
 const open = async (page: Page, theme: Theme, locale: Locale, path = LOCALE_PATH[locale]) => {
-  // The theme is a cookie so the server renders it (see src/domain/preferences.ts).
-  await page.context().addCookies([{ name: 'lao_theme', value: theme, url: BASE_URL }]);
+  // The theme is a cookie so the server renders it (see src/domain/preferences.ts). The
+  // language cookie (an explicit choice) keeps `/` from redirecting the English-language
+  // test browser to `/en`.
+  await page.context().addCookies([
+    { name: 'lao_theme', value: theme, url: BASE_URL },
+    { name: 'lao_locale', value: locale, url: BASE_URL },
+  ]);
   // A distinct sender per page, so the contact form's per-sender rate limit never trips
-  // across tests. (Cloudflare overwrites this header in production.) The browser language
-  // stays the default English, so `/` does not redirect.
+  // across tests. (Cloudflare overwrites this header in production.)
   await page.setExtraHTTPHeaders({ 'cf-connecting-ip': `test-${crypto.randomUUID()}` });
   await page.goto(path);
   await expect(page.locator('h1')).toBeVisible();
@@ -118,21 +122,21 @@ test('keyboard: skip link, menu focus and Escape', async ({ page }) => {
 
 test.describe('language URLs', () => {
   test('switching language is a client-side navigation to the other URL', async ({ page }) => {
-    await open(page, 'gallery', 'en');
-    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await open(page, 'gallery', 'es');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'es');
     // Survives only if the page is not reloaded.
     await page.evaluate(() => document.documentElement.setAttribute('data-test-mark', 'kept'));
 
-    await page.locator('.site-header a[hreflang="es"]').click();
-    await expect(page).toHaveURL(`${BASE_URL}/es`);
-    await expect(page.locator('html')).toHaveAttribute('lang', 'es');
-    await expect(page).toHaveTitle(/danza contemporánea/);
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `${BASE_URL}/es`);
+    await page.locator('.site-header a[hreflang="en"]').click();
+    await expect(page).toHaveURL(`${BASE_URL}/en`);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page).toHaveTitle(/Contemporary Dance/);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `${BASE_URL}/en`);
     await expect(page.locator('html')).toHaveAttribute('data-test-mark', 'kept');
 
-    await page.locator('.site-header a[hreflang="en"]').click();
+    await page.locator('.site-header a[hreflang="es"]').click();
     await expect(page).toHaveURL(`${BASE_URL}/`);
-    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'es');
   });
 
   test('both pages list each other as hreflang alternates', async ({ page }) => {
@@ -143,28 +147,44 @@ test.describe('language URLs', () => {
         links.map((l) => `${l.getAttribute('hreflang')} ${l.getAttribute('href')}`),
       );
     expect(alternates.toSorted()).toEqual([
-      `en ${BASE_URL}/`,
-      `es ${BASE_URL}/es`,
-      `x-default ${BASE_URL}/`,
+      `en ${BASE_URL}/en`,
+      `es ${BASE_URL}/`,
+      `x-default ${BASE_URL}/en`,
     ]);
   });
 
-  test('/ sends a visitor who chose Spanish to /es', async ({ page }) => {
-    await page.context().addCookies([{ name: 'lao_locale', value: 'es', url: BASE_URL }]);
+  test('/ sends a visitor who chose English to /en', async ({ page }) => {
+    await page.context().addCookies([{ name: 'lao_locale', value: 'en', url: BASE_URL }]);
     await page.goto('/');
-    await expect(page).toHaveURL(`${BASE_URL}/es`);
-    await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+    await expect(page).toHaveURL(`${BASE_URL}/en`);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   });
 
-  test.describe('browser language Spanish', () => {
-    // Chromium derives Accept-Language from the context locale (extra headers do not override it).
-    test.use({ locale: 'es-ES' });
+  test('/en/ redirects to /en, the former /es to /', async ({ page }) => {
+    await page.goto('/en/');
+    await expect(page).toHaveURL(`${BASE_URL}/en`);
+    await page.context().addCookies([{ name: 'lao_locale', value: 'es', url: BASE_URL }]);
+    await page.goto('/es');
+    await expect(page).toHaveURL(`${BASE_URL}/`);
+  });
 
-    test('/ sends a browser that prefers Spanish to /es', async ({ page }) => {
-      await page.goto('/');
-      await expect(page).toHaveURL(`${BASE_URL}/es`);
+  // Chromium derives Accept-Language from the context locale (extra headers do not override it).
+  const browserLanguages = [
+    { locale: 'es-ES', lands: '/' },
+    { locale: 'ca-ES', lands: '/' },
+    { locale: 'en-GB', lands: '/en' },
+    { locale: 'de-DE', lands: '/en' },
+  ] as const;
+  for (const { locale, lands } of browserLanguages) {
+    test.describe(`browser language ${locale}`, () => {
+      test.use({ locale });
+
+      test(`/ lands on ${lands}`, async ({ page }) => {
+        await page.goto('/');
+        await expect(page).toHaveURL(`${BASE_URL}${lands}`);
+      });
     });
-  });
+  }
 
   for (const locale of LOCALES) {
     test(`unknown paths are a 404 page, ${locale}`, async ({ page }) => {

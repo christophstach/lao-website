@@ -1,3 +1,6 @@
+import { For, Show } from 'solid-js';
+
+import { LOCALES } from '../domain/preferences';
 import { usePortfolioStore } from '../runtime/state';
 
 interface LanguageSwitchProps {
@@ -6,7 +9,7 @@ interface LanguageSwitchProps {
 }
 
 /**
- * Link to the same page in the other language (`/` ↔ `/es`). A router link: no reload,
+ * Link to the same page in the other language (`/` ↔ `/en`). A router link: no reload,
  * the page stays mounted and keeps its scroll position (`noscroll`). The click also stores
  * the choice, so `/` sends a returning visitor to their language (src/server/middleware.ts).
  */
@@ -21,9 +24,16 @@ export function LanguageSwitch(props: LanguageSwitchProps) {
       noscroll
       onClick={() => store.rememberLocale(store.alternateLocale())}
     >
-      <span class={{ 'is-active': store.locale() === 'en' }}>EN</span>
-      <span aria-hidden="true">/</span>
-      <span class={{ 'is-active': store.locale() === 'es' }}>ES</span>
+      <For each={LOCALES}>
+        {(locale, index) => (
+          <>
+            <Show when={index() > 0}>
+              <span aria-hidden="true">/</span>
+            </Show>
+            <span class={{ 'is-active': store.locale() === locale }}>{locale.toUpperCase()}</span>
+          </>
+        )}
+      </For>
       <span class="visually-hidden" lang={store.alternateLocale()}>
         {' '}
         — {store.copy().a11y.switchLanguage}

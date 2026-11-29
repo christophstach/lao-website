@@ -2,7 +2,7 @@ import { useHead } from '@solidjs/web';
 import type { HeadTag, JSX } from '@solidjs/web';
 
 import { UI_COPY } from '../domain/content';
-import { LOCALES, THEME_COLOR } from '../domain/preferences';
+import { INTERNATIONAL_LOCALE, LOCALES, THEME_COLOR } from '../domain/preferences';
 import type { Locale } from '../domain/schemas';
 import { PortfolioContext, createPortfolioStore } from '../runtime/state';
 import { Footer } from './Footer';
@@ -48,7 +48,7 @@ export function SiteLayout(props: SiteLayoutProps) {
       ...alternates,
       {
         tag: 'link',
-        props: { rel: 'alternate', hreflang: 'x-default', href: url('en') },
+        props: { rel: 'alternate', hreflang: 'x-default', href: url(INTERNATIONAL_LOCALE) },
         key: 'hreflang:x-default',
       },
       { tag: 'meta', props: { property: 'og:url', content: url(store.locale()) } },

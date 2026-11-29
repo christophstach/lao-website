@@ -2,6 +2,8 @@ import 'server-only';
 import type { StartMiddleware } from '@solidjs/vite-plugin';
 
 import {
+  DEFAULT_LOCALE,
+  LOCALES,
   LOCALE_PATH,
   localeFromAcceptLanguage,
   parsePreferenceCookies,
@@ -35,23 +37,37 @@ const contentSecurityPolicy = (nonce: string) =>
     "form-action 'self'",
   ].join('; ');
 
+/** `/`: the main-language page, the only URL whose answer depends on the visitor. */
+const ROOT_PATH = LOCALE_PATH[DEFAULT_LOCALE];
+
 /**
  * Language redirects for page requests, before anything renders:
- * - `/es/` → `/es` (one URL per language, so in-page `/es#id` anchors stay in the page);
- * - `/` → `/es` for a visitor who chose Spanish (cookie) or, without a choice, whose browser
- *   prefers it. Crawlers send neither, so `/` stays the indexable English page. Only `/`
- *   varies by visitor; `/es` is always Spanish, whatever the cookie says.
+ * - `/en/` → `/en` (one URL per language, so in-page `/en#id` anchors stay in the page);
+ * - `/` → `/en` for a visitor who chose English (cookie) or, without a choice, whose browser
+ *   prefers English or a language the site doesn't have (`localeFromAcceptLanguage`).
+ *   Crawlers and link previews send neither, so `/` stays the indexable Spanish page.
+ *   `/en` is always English, whatever the cookie says.
  */
+/** Former language URLs → their current page (`/es` was the Spanish page before `/` was). */
+const MOVED_PATHS: Readonly<Record<string, string>> = { '/es': '/', '/es/': '/' };
+
 const languageRedirect = (request: Request): Response | undefined => {
   if (request.method !== 'GET' && request.method !== 'HEAD') return undefined;
   const url = new URL(request.url);
-  if (url.pathname === `${LOCALE_PATH.es}/`) {
-    return redirect(`${LOCALE_PATH.es}${url.search}`, 301);
+  const moved = MOVED_PATHS[url.pathname];
+  if (moved !== undefined) return redirect(`${moved}${url.search}`, 301);
+  for (const locale of LOCALES) {
+    const path = LOCALE_PATH[locale];
+    if (path !== ROOT_PATH && url.pathname === `${path}/`) {
+      return redirect(`${path}${url.search}`, 301);
+    }
   }
-  if (url.pathname !== LOCALE_PATH.en) return undefined;
+  if (url.pathname !== ROOT_PATH) return undefined;
   const stored = parsePreferenceCookies(request.headers.get('cookie')).locale;
   const preferred = stored ?? localeFromAcceptLanguage(request.headers.get('accept-language'));
-  return preferred === 'es' ? redirect(`${LOCALE_PATH.es}${url.search}`, 302) : undefined;
+  return preferred === DEFAULT_LOCALE
+    ? undefined
+    : redirect(`${LOCALE_PATH[preferred]}${url.search}`, 302);
 };
 
 const redirect = (location: string, status: 301 | 302) =>
@@ -76,8 +92,8 @@ const middleware: StartMiddleware = async (event, next) => {
   }
   if (response.headers.get('content-type')?.startsWith('text/html')) {
     response.headers.set('content-security-policy', contentSecurityPolicy(nonce));
-    // `/` is English or a redirect depending on these (see languageRedirect).
-    if (new URL(event.request.url).pathname === LOCALE_PATH.en) {
+    // `/` is the Spanish page or a redirect depending on these (see languageRedirect).
+    if (new URL(event.request.url).pathname === ROOT_PATH) {
       response.headers.append('vary', 'Cookie, Accept-Language');
     }
   }

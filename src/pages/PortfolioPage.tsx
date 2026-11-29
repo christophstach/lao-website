@@ -5,7 +5,7 @@ import { Hero } from '../components/Hero';
 import { MovementSection } from '../components/MovementSection';
 import { StudioSection } from '../components/StudioSection';
 
-/** The one-page portfolio, at `/` and `/es`. */
+/** The one-page portfolio, at `/` and `/en`. */
 export function PortfolioPage() {
   return (
     <>

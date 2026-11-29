@@ -24,7 +24,7 @@ const pageOrigin = () => {
   return url === undefined ? '' : new URL(url).origin;
 };
 
-/** Must be created inside the router: the language is the current URL's (`/` or `/es`). */
+/** Must be created inside the router: the language is the current URL's (`/` or `/en`). */
 export function createPortfolioStore() {
   // Same values on the server and in the hydrating client (both read the URL and cookies).
   const initial = appRuntime.runSync(PreferencesService.use((prefs) => prefs.initial));

@@ -22,17 +22,24 @@ export const THEME_COLOR: Readonly<Record<Theme, string>> = {
 };
 
 /** Every supported language, in display order. */
-export const LOCALES: ReadonlyArray<Locale> = ['en', 'es'];
+export const LOCALES: ReadonlyArray<Locale> = ['es', 'en'];
 
-/** URL path of each language's page: English at the root (also `x-default`), Spanish under `/es`. */
-export const LOCALE_PATH: Readonly<Record<Locale, string>> = { en: '/', es: '/es' };
+/** The site's main language, served at `/`: María is from Barcelona. */
+export const DEFAULT_LOCALE: Locale = 'es';
+
+/**
+ * For visitors whose browser prefers none of the supported languages (a German or French
+ * browser, say): English. It is also the `hreflang="x-default"` page.
+ */
+export const INTERNATIONAL_LOCALE: Locale = 'en';
+
+/** URL path of each language's page: Spanish at the root, English under `/en`. */
+export const LOCALE_PATH: Readonly<Record<Locale, string>> = { es: '/', en: '/en' };
 
 /** The language a URL path is the page of, or `undefined` for any other path (a 404). */
 export const localeFromPath = (pathname: string): Locale | undefined => {
   const path = pathname.replace(/\/+$/, '') || '/';
-  if (path === LOCALE_PATH.en) return 'en';
-  if (path === LOCALE_PATH.es) return 'es';
-  return undefined;
+  return LOCALES.find((locale) => LOCALE_PATH[locale] === path);
 };
 
 export interface StoredPreferences {
@@ -64,14 +71,33 @@ export const parsePreferenceCookies = (
   };
 };
 
-/** First supported language in an `Accept-Language` header, in the visitor's order. */
+/**
+ * Browser languages mapped to a site language. Catalan reads the Spanish page until the site
+ * has a Catalan version (many browsers in Barcelona send `ca` first, or only `ca`).
+ */
+const LANGUAGE_TO_LOCALE: Readonly<Record<string, Locale>> = { es: 'es', ca: 'es', en: 'en' };
+
+/**
+ * The site language for an `Accept-Language` header: the supported language the visitor ranks
+ * highest (by q-value, then order). No header → the main language (crawlers, link previews);
+ * a header with only other languages → English, the international fallback.
+ */
 export const localeFromAcceptLanguage = (header: string | null | undefined): Locale => {
-  for (const entry of (header ?? '').split(',')) {
-    const tag = entry.split(';')[0]?.trim().toLowerCase() ?? '';
-    if (tag.startsWith('es')) return 'es';
-    if (tag.startsWith('en')) return 'en';
+  const ranked = (header ?? '')
+    .split(',')
+    .map((entry, index) => {
+      const [tag = '', ...params] = entry.trim().toLowerCase().split(';');
+      const q = params.map((p) => /^\s*q=([\d.]+)\s*$/.exec(p)?.[1]).find((v) => v !== undefined);
+      return { language: tag.split('-')[0] ?? '', q: q === undefined ? 1 : Number(q), index };
+    })
+    .filter((entry) => entry.language !== '' && entry.q > 0)
+    .toSorted((a, b) => b.q - a.q || a.index - b.index);
+  if (ranked.length === 0) return DEFAULT_LOCALE;
+  for (const { language } of ranked) {
+    const locale = LANGUAGE_TO_LOCALE[language];
+    if (locale !== undefined) return locale;
   }
-  return 'en';
+  return INTERNATIONAL_LOCALE;
 };
 
 export const preferenceCookie = (name: string, value: string) =>

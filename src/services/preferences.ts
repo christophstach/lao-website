@@ -24,7 +24,7 @@ export interface PreferencesServiceApi {
   /**
    * The preferences to render with. Server and client derive them from the same URL and
    * cookies, so the hydrated app matches the server-rendered HTML. The language comes from
-   * the URL (`/` English, `/es` Spanish); only off those pages (a 404) from the cookie,
+   * the URL (`/` Spanish, `/en` English); only off those pages (a 404) from the cookie,
    * then `Accept-Language`.
    */
   readonly initial: Effect.Effect<InitialPreferences>;
@@ -58,7 +58,7 @@ const clientInitial = Effect.sync((): InitialPreferences => {
   // Accept-Language and put it on <html lang>.
   const rendered = document.documentElement.lang;
   return {
-    locale: localeFromPath(location.pathname) ?? stored.locale ?? (rendered === 'es' ? 'es' : 'en'),
+    locale: localeFromPath(location.pathname) ?? stored.locale ?? (rendered === 'en' ? 'en' : 'es'),
     theme: stored.theme ?? DEFAULT_THEME,
     themeChosen: stored.theme !== undefined,
   };
