@@ -169,7 +169,9 @@ Email Routing only sends from a domain that is on Cloudflare, so this needs a do
    Cloudflare emails it a verification link; **click it** — until then sending fails and the form
    answers "unavailable" (logged in Workers Logs as `Inquiry email unavailable`).
 
-To change the inbox, change `INQUIRY_TO_EMAIL` and deploy again (and verify the new address).
+Both are optional: while either is unset, the site deploys without the email bindings and the form
+answers "unavailable" — set them once the domain exists. To change the inbox, change
+`INQUIRY_TO_EMAIL` and deploy again (and verify the new address).
 
 ## Personalizing content
 

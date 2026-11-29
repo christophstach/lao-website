@@ -115,7 +115,8 @@ without invoking the Worker; every page view and form submission counts toward t
 requests/day. The inbox is configurable: `INQUIRY_TO_EMAIL` (registered as an Email Routing destination
 address via `Cloudflare.Email.Address`; Cloudflare mails it a verification link to click once) and
 `INQUIRY_FROM_EMAIL` (an address on a domain of the account with Email Routing enabled — set up once in
-the dashboard, not managed here), read with Effect `Config` at plan/deploy; `alchemy dev` defaults both
+the dashboard, not managed here), read with Effect `Config` at plan/deploy. Both optional: if either is unset or empty the Worker deploys
+without the email bindings (the form answers `unavailable`); `alchemy dev` defaults both
 to `@example.com` addresses and skips the `Address` resource.
 Resource names come from the stage (`workerName` in `alchemy.run.ts`): Worker `lao` for `prod`
 (https://lao.christophstach.workers.dev), `lao-<stage>` otherwise.
