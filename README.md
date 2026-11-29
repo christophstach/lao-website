@@ -78,10 +78,13 @@ npm run deploy     # create/update everything; prints the site URL
 npm run destroy    # remove everything again
 ```
 
-**State.** Alchemy records what it deployed in `.alchemy/` in this folder (git-ignored). Keep
-it: if it's lost, Alchemy no longer knows about the deployed resources. Alchemy can instead
-keep state in your Cloudflare account (`state: Cloudflare.state()` in `alchemy.run.ts`), but
-that uses Cloudflare's Secrets Store, so it isn't used here to stay strictly on free features.
+**State.** Alchemy records what it deployed in a state store inside your Cloudflare account
+(`Cloudflare.state()`), so nothing important lives only on one computer and deploys work the
+same from any machine or CI. On the first deploy Alchemy sets it up once per account: a small
+`alchemy-state-store` Worker backed by a SQLite Durable Object, plus 2 secrets in Cloudflare's
+Secrets Store. All of it is available on the free plan (Durable Objects: SQLite backend, 5 GB;
+Secrets Store: 100 secrets per account). `npm run dev:cf` uses throwaway local state in
+`.alchemy/` instead, so local development needs no Cloudflare login.
 
 **CI.** Set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` instead of logging in.
 

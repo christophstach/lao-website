@@ -10,7 +10,10 @@
  * - Workers Logs (included in the free plan). Logpush, which is paid, stays off.
  * - The public URL is the free `*.workers.dev` subdomain.
  *
- * State is kept locally in `.alchemy/` (see README → Deploying).
+ * - Deployment state lives in your Cloudflare account (`Cloudflare.state()`):
+ *   a small `alchemy-state-store` Worker with a SQLite Durable Object, plus two
+ *   Secrets Store secrets. All available on the free plan. `alchemy dev` keeps
+ *   its throwaway local state in `.alchemy/` instead, so it needs no login.
  *
  *   npm run plan     # show what would change
  *   npm run deploy   # create / update everything
@@ -20,6 +23,7 @@ import * as Cloudflare from '@alchemy.run/cloudflare';
 import * as Alchemy from 'alchemy';
 import { localState } from 'alchemy/State';
 import * as Effect from 'effect/Effect';
+import * as Layer from 'effect/Layer';
 
 export const Inquiries = Cloudflare.D1.Database('Inquiries', {
   migrations: './migrations',
@@ -35,13 +39,18 @@ export const Website = Cloudflare.Website.Vite('Website', {
   logpush: false,
 });
 
+/** Remote state for deploys; local state for `alchemy dev` (which sets ALCHEMY_DEV). */
+const state = Layer.unwrap(
+  Effect.map(Alchemy.ALCHEMY_DEV, (dev) => (dev ? localState() : Cloudflare.state())),
+).pipe(Layer.orDie);
+
 export type WebsiteEnv = Cloudflare.InferEnv<typeof Website>;
 
 export default Alchemy.Stack(
   'lao-website',
   {
     providers: Cloudflare.providers(),
-    state: localState(),
+    state,
   },
   Effect.gen(function* () {
     const site = yield* Website;
