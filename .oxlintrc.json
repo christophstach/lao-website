@@ -1,11 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": [
-    "typescript",
-    "unicorn",
-    "import",
-    "jsx-a11y"
-  ],
+  "plugins": ["typescript", "unicorn", "oxc", "import", "jsx-a11y"],
   "categories": {
     "correctness": "error",
     "suspicious": "warn",
@@ -17,16 +12,25 @@
     "no-console": [
       "warn",
       {
-        "allow": [
-          "warn",
-          "error"
-        ]
+        "allow": ["warn", "error"]
       }
-    ]
+    ],
+    "eqeqeq": "error",
+    "no-unused-vars": "error",
+    "import/no-cycle": "error",
+    "import/no-unassigned-import": [
+      "warn",
+      {
+        "allow": ["**/*.css"]
+      }
+    ],
+    "no-underscore-dangle": [
+      "warn",
+      {
+        "allow": ["_tag"]
+      }
+    ],
+    "unicorn/consistent-function-scoping": "off"
   },
-  "ignorePatterns": [
-    "dist/**",
-    "node_modules/**",
-    "public/**"
-  ]
+  "ignorePatterns": ["dist/**", "node_modules/**", "public/**", ".alchemy/**"]
 }

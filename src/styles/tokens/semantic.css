@@ -7,6 +7,7 @@
 
 :root,
 [data-theme='gallery'] {
+  color-scheme: light;
   --color-bg: var(--palette-bone-100);
   --color-bg-subtle: var(--palette-bone-200);
   --color-surface: var(--palette-bone-50);
@@ -18,15 +19,18 @@
   --color-accent-hover: var(--palette-terracotta-600);
   --color-border: rgba(25, 23, 21, 0.14);
   --color-border-strong: rgba(25, 23, 21, 0.32);
-  --color-overlay-bg: rgba(25, 23, 21, 0.96);
+  --color-overlay-bg: var(--palette-ink-900);
   --color-overlay-ink: var(--palette-bone-100);
   --color-overlay-muted: var(--palette-stone-400);
+  --color-overlay-accent: var(--palette-terracotta-300);
+  --color-overlay-border: rgba(246, 243, 238, 0.14);
   --color-success: var(--palette-sage-500);
   --color-error: var(--palette-crimson-500);
   --shadow-plate: 0 24px 60px -28px rgba(17, 16, 15, 0.22);
 }
 
 [data-theme='stage'] {
+  color-scheme: dark;
   --color-bg: var(--palette-ink-950);
   --color-bg-subtle: var(--palette-ink-900);
   --color-surface: var(--palette-ink-800);
@@ -38,9 +42,11 @@
   --color-accent-hover: var(--palette-terracotta-400);
   --color-border: rgba(246, 243, 238, 0.14);
   --color-border-strong: rgba(246, 243, 238, 0.34);
-  --color-overlay-bg: rgba(12, 11, 10, 0.97);
+  --color-overlay-bg: var(--palette-ink-950);
   --color-overlay-ink: var(--palette-bone-100);
   --color-overlay-muted: var(--palette-stone-400);
+  --color-overlay-accent: var(--palette-terracotta-300);
+  --color-overlay-border: rgba(246, 243, 238, 0.14);
   --color-success: #8eb08e;
   --color-error: #e07b7b;
   --shadow-plate: 0 28px 68px -26px rgba(0, 0, 0, 0.65);

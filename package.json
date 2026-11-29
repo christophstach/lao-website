@@ -2,29 +2,44 @@
   "name": "lao-website",
   "version": "1.0.0",
   "private": true,
+  "description": "Editorial portfolio website for María de la O (La O) — ballet & contemporary dancer, visual artist, and art gallery collaborator.",
   "type": "module",
-  "description": "Editorial portfolio website for Mar\u00eda de la O (La O) \u2014 ballet & contemporary dancer, visual artist, and art gallery collaborator.",
   "scripts": {
     "dev": "vite",
+    "dev:cf": "alchemy dev",
     "build": "vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p worker && tsc --noEmit -p tsconfig.infra.json",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
-    "format": "oxfmt --write .",
-    "format:check": "oxfmt --check .",
-    "check": "npm run typecheck && npm run lint && npm run format:check"
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "check": "npm run typecheck && npm run lint && npm run format:check",
+    "plan": "alchemy plan",
+    "deploy": "alchemy deploy",
+    "destroy": "alchemy destroy"
   },
   "dependencies": {
-    "@solidjs/web": "^2.0.0",
+    "@solidjs/web": "^2.0.4",
     "effect": "^4.1.7",
-    "solid-js": "^2.0.0"
+    "solid-js": "^2.0.4"
   },
   "devDependencies": {
-    "oxfmt": "^0.10.0",
-    "oxlint": "^1.0.0",
-    "typescript": "^5.8.0",
-    "vite": "^6.3.0",
-    "vite-plugin-solid": "^3.0.0"
+    "@alchemy.run/cloudflare": "^2.0.0-beta.87",
+    "@alchemy.run/frontend-frameworks": "^2.0.0-beta.87",
+    "@babel/core": "^8.1.4",
+    "@cloudflare/workers-types": "^5.20261129.1",
+    "@effect/platform-node": "^4.1.7",
+    "@solidjs/babel-plugin": "^2.0.3",
+    "@solidjs/vite-plugin": "^3.0.1",
+    "@types/node": "^26.6.11",
+    "alchemy": "^2.0.0-beta.87",
+    "oxfmt": "^0.80.0",
+    "oxlint": "^1.95.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0"
+  },
+  "engines": {
+    "node": ">=24.11.1"
   }
 }

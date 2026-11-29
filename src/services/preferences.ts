@@ -13,31 +13,38 @@ export interface PreferencesServiceApi {
   readonly saveTheme: (theme: Theme) => Effect.Effect<void, PreferenceStorageError>;
 }
 
-export class PreferencesService extends Context.Tag('lao/PreferencesService')<
+export class PreferencesService extends Context.Service<
   PreferencesService,
   PreferencesServiceApi
->() {}
+>()('lao/PreferencesService') {}
 
-const readSafe = <A>(key: string, schema: Schema.Schema<A>, fallback: A): Effect.Effect<A> =>
+/** Read a stored value, falling back when storage is unavailable, empty or invalid. */
+const readSafe = <A>(key: string, schema: Schema.Codec<A, string>, fallback: () => A) =>
   Effect.try({
     try: () => window.localStorage.getItem(key),
     catch: (cause) => new PreferenceStorageError({ key, cause }),
   }).pipe(
-    Effect.flatMap((raw) => (raw ? Schema.decodeUnknown(schema)(raw) : Effect.succeed(fallback))),
-    Effect.orElseSucceed(() => fallback),
+    Effect.flatMap((raw) =>
+      raw === null ? Effect.succeed(fallback()) : Schema.decodeUnknownEffect(schema)(raw),
+    ),
+    Effect.orElseSucceed(fallback),
   );
 
-const writeSafe = (key: string, value: string): Effect.Effect<void, PreferenceStorageError> =>
+const writeSafe = (key: string, value: string) =>
   Effect.try({
-    try: () => {
-      window.localStorage.setItem(key, value);
-    },
+    try: () => window.localStorage.setItem(key, value),
     catch: (cause) => new PreferenceStorageError({ key, cause }),
   });
 
+const systemLocale = (): Locale =>
+  navigator.language.toLowerCase().startsWith('es') ? 'es' : 'en';
+
+const systemTheme = (): Theme =>
+  window.matchMedia('(prefers-color-scheme: dark)').matches ? 'stage' : 'gallery';
+
 export const PreferencesLive = Layer.succeed(PreferencesService, {
-  loadLocale: () => readSafe(LOCALE_KEY, LocaleSchema, 'en'),
+  loadLocale: () => readSafe(LOCALE_KEY, LocaleSchema, systemLocale),
   saveLocale: (locale) => writeSafe(LOCALE_KEY, locale),
-  loadTheme: () => readSafe(THEME_KEY, ThemeSchema, 'gallery'),
+  loadTheme: () => readSafe(THEME_KEY, ThemeSchema, systemTheme),
   saveTheme: (theme) => writeSafe(THEME_KEY, theme),
 });

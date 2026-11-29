@@ -1,11 +1,13 @@
 import { For } from 'solid-js';
 
-import { GALLERY_ARCHIVE } from '../domain/content';
+import { GALLERY_ARCHIVE, PORTFOLIO_WORKS } from '../domain/content';
 import type { PortfolioStore } from '../runtime/state';
 
 interface GallerySectionProps {
   readonly store: PortfolioStore;
 }
+
+const galleryAlt = PORTFOLIO_WORKS.find((w) => w.image === '/images/gallery-space.jpg')?.alt;
 
 export function GallerySection(props: GallerySectionProps) {
   return (
@@ -23,8 +25,11 @@ export function GallerySection(props: GallerySectionProps) {
           <img
             class="gallery-feature__image"
             src="/images/gallery-space.jpg"
-            alt="Minimalist sunlit contemporary art gallery interior"
+            alt={galleryAlt?.[props.store.locale()] ?? ''}
+            width="1376"
+            height="768"
             loading="lazy"
+            decoding="async"
           />
           <div>
             <p class="work-card__desc">{props.store.copy().sections.gallery.body}</p>
@@ -32,12 +37,10 @@ export function GallerySection(props: GallerySectionProps) {
               <For each={GALLERY_ARCHIVE}>
                 {(entry) => (
                   <li class="archive-list__row">
-                    <span class="archive-list__year">{entry().year}</span>
-                    <span class="archive-list__title">
-                      {entry().title[props.store.locale()]}
-                    </span>
+                    <span class="archive-list__year">{entry.year}</span>
+                    <span class="archive-list__title">{entry.title[props.store.locale()]}</span>
                     <span class="archive-list__role">
-                      {entry().role[props.store.locale()]}
+                      {entry.role[props.store.locale()]} · {entry.venue}
                     </span>
                   </li>
                 )}

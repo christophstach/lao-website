@@ -1,6 +1,24 @@
-import type { ExhibitionItem, Locale, WorkItem } from './schemas';
+import { Schema } from 'effect';
 
-export const PORTFOLIO_WORKS: readonly WorkItem[] = [
+import {
+  ExhibitionItemSchema,
+  WorkItemSchema,
+  type ExhibitionItem,
+  type InquiryCategory,
+  type Locale,
+  type WorkItem,
+} from './schemas';
+
+/**
+ * Contact details shown on the site. Placeholders — replace with María's real
+ * address and handle before launch.
+ */
+export const CONTACT = {
+  email: 'hello@mariadelao.art',
+  instagram: 'lao.art',
+} as const;
+
+const RAW_WORKS = [
   {
     id: 'study-01',
     index: '01',
@@ -19,6 +37,10 @@ export const PORTFOLIO_WORKS: readonly WorkItem[] = [
       es: 'Una investigación sobre la línea clásica, la suspensión y la respiración: traduciendo la geometría de puntas en sombra escultórica.',
     },
     image: '/images/hero-movement.jpg',
+    alt: {
+      en: 'Flowing silk casting a sculptural shadow across a warm limestone wall',
+      es: 'Seda en movimiento proyectando una sombra escultórica sobre un muro de piedra cálida',
+    },
     portrait: true,
   },
   {
@@ -39,6 +61,10 @@ export const PORTFOLIO_WORKS: readonly WorkItem[] = [
       es: 'Trabajo de suelo, transferencia de peso y velocidad serena compuestos para iluminación teatral minimalista y lino natural.',
     },
     image: '/images/stage-study.jpg',
+    alt: {
+      en: 'A single diagonal beam of stage light falling on draped linen on a dark floor',
+      es: 'Un haz diagonal de luz escénica sobre lino drapeado en un suelo oscuro',
+    },
     portrait: false,
   },
   {
@@ -59,6 +85,10 @@ export const PORTFOLIO_WORKS: readonly WorkItem[] = [
       es: 'Lienzos gestuales nacidos de la notación corporal: registrando arco, fricción y ritmo directamente sobre lino belga sin imprimar.',
     },
     image: '/images/studio-canvas.jpg',
+    alt: {
+      en: 'Gestural mixed-media canvas in ochre, terracotta and black on raw linen',
+      es: 'Lienzo gestual de técnica mixta en ocre, terracota y negro sobre lino crudo',
+    },
     portrait: true,
   },
   {
@@ -79,11 +109,15 @@ export const PORTFOLIO_WORKS: readonly WorkItem[] = [
       es: 'Tendiendo puentes entre el movimiento vivo y el diseño expositivo: curando diálogos serenos entre obra visual y presencia espacial.',
     },
     image: '/images/gallery-space.jpg',
+    alt: {
+      en: 'Sunlit gallery room with framed ink works and stone plinths',
+      es: 'Sala de galería iluminada por el sol con obras en tinta enmarcadas y pedestales de piedra',
+    },
     portrait: false,
   },
 ];
 
-export const GALLERY_ARCHIVE: readonly ExhibitionItem[] = [
+const RAW_ARCHIVE = [
   {
     id: 'ex-01',
     year: '2026',
@@ -125,13 +159,38 @@ export const GALLERY_ARCHIVE: readonly ExhibitionItem[] = [
   },
 ];
 
+/** Content is decoded once at startup: a typo or missing translation fails loudly. */
+export const PORTFOLIO_WORKS: ReadonlyArray<WorkItem> = Schema.decodeUnknownSync(
+  Schema.Array(WorkItemSchema),
+)(RAW_WORKS);
+
+export const GALLERY_ARCHIVE: ReadonlyArray<ExhibitionItem> = Schema.decodeUnknownSync(
+  Schema.Array(ExhibitionItemSchema),
+)(RAW_ARCHIVE);
+
 export interface UiCopy {
   readonly skipToContent: string;
   readonly menuLabel: string;
   readonly closeLabel: string;
   readonly themeGallery: string;
   readonly themeStage: string;
-  readonly nav: ReadonlyArray<{ readonly index: string; readonly id: string; readonly label: string }>;
+  readonly a11y: {
+    readonly home: string;
+    readonly primaryNav: string;
+    readonly siteNav: string;
+    readonly switchLanguage: string;
+    readonly switchTheme: string;
+    readonly filterWorks: string;
+    readonly inspect: string;
+    readonly lightbox: string;
+  };
+  readonly lightbox: { readonly prev: string; readonly next: string };
+  readonly footer: { readonly tagline: string; readonly top: string };
+  readonly nav: ReadonlyArray<{
+    readonly index: string;
+    readonly id: string;
+    readonly label: string;
+  }>;
   readonly hero: {
     readonly eyebrow: string;
     readonly subtitle: string;
@@ -140,29 +199,59 @@ export interface UiCopy {
   };
   readonly sections: {
     readonly movement: { readonly index: string; readonly title: string; readonly intro: string };
-    readonly studio: { readonly index: string; readonly title: string; readonly intro: string };
-    readonly gallery: { readonly index: string; readonly title: string; readonly intro: string; readonly body: string };
+    readonly studio: {
+      readonly index: string;
+      readonly title: string;
+      readonly intro: string;
+      readonly quote: string;
+      readonly body: string;
+      readonly cta: string;
+    };
+    readonly gallery: {
+      readonly index: string;
+      readonly title: string;
+      readonly intro: string;
+      readonly body: string;
+    };
     readonly about: {
       readonly index: string;
       readonly title: string;
       readonly quote: string;
       readonly bio: string;
-      readonly practices: ReadonlyArray<{ readonly label: string; readonly title: string; readonly text: string }>;
+      readonly practices: ReadonlyArray<{
+        readonly label: string;
+        readonly title: string;
+        readonly text: string;
+      }>;
     };
     readonly contact: {
       readonly index: string;
       readonly title: string;
       readonly intro: string;
-      readonly note: string;
+      readonly directLabel: string;
       readonly nameLabel: string;
       readonly emailLabel: string;
       readonly categoryLabel: string;
       readonly messageLabel: string;
       readonly submitLabel: string;
-      readonly categories: Readonly<Record<'performance' | 'commission' | 'gallery' | 'press', string>>;
+      readonly sendingLabel: string;
+      readonly honeypotLabel: string;
+      readonly categories: Readonly<Record<InquiryCategory, string>>;
+      readonly success: (referenceId: string) => string;
+      readonly errors: {
+        readonly name: string;
+        readonly email: string;
+        readonly message: string;
+        readonly network: string;
+        readonly timeout: string;
+        readonly rejected: string;
+        readonly rateLimited: string;
+      };
     };
   };
-  readonly filters: Readonly<Record<'all' | 'ballet' | 'contemporary' | 'visual' | 'gallery', string>>;
+  readonly filters: Readonly<
+    Record<'all' | 'ballet' | 'contemporary' | 'visual' | 'gallery', string>
+  >;
 }
 
 export const UI_COPY: Readonly<Record<Locale, UiCopy>> = {
@@ -172,6 +261,18 @@ export const UI_COPY: Readonly<Record<Locale, UiCopy>> = {
     closeLabel: 'Close',
     themeGallery: 'Gallery',
     themeStage: 'Stage',
+    a11y: {
+      home: 'María de la O — Home',
+      primaryNav: 'Primary navigation',
+      siteNav: 'Site navigation',
+      switchLanguage: 'Cambiar a español',
+      switchTheme: 'Switch between Gallery (light) and Stage (dark) theme',
+      filterWorks: 'Filter works by discipline',
+      inspect: 'View larger',
+      lightbox: 'Artwork viewer',
+    },
+    lightbox: { prev: '← Prev', next: 'Next →' },
+    footer: { tagline: 'Ballet · Contemporary Dance · Visual Art · Art Gallery', top: 'Top ↑' },
     nav: [
       { index: '01', id: 'home', label: 'Home' },
       { index: '02', id: 'movement', label: 'Movement' },
@@ -204,13 +305,17 @@ export const UI_COPY: Readonly<Record<Locale, UiCopy>> = {
         title: 'Gesture Translated to Surface',
         intro:
           'Outside the rehearsal studio, movement becomes physical mark—mineral plaster, charcoal, and ink on unprimed linen.',
+        quote:
+          '“Every brushstroke carries the tempo of an adagio or the sudden suspension of a turn.”',
+        body: 'Working directly on the floor with raw Belgian linen, mineral earth pigments, and charcoal, La O translates choreographic scores into tactile visual works.',
+        cta: 'View the canvas →',
       },
       gallery: {
         index: '04 / Art Gallery Practice',
         title: 'Curating Space & Presence',
         intro:
           'Working inside an art gallery informs how La O reads architecture, sightlines, and silence—on stage and within the white cube.',
-        body: 'Replace the bracketed archive entries below with María de la O’s exact gallery affiliation, exhibition dates, and performance credits.',
+        body: 'Selected gallery, exhibition and performance credits.',
       },
       about: {
         index: '05 / María de la O (La O)',
@@ -241,17 +346,30 @@ export const UI_COPY: Readonly<Record<Locale, UiCopy>> = {
         title: 'Start a Conversation',
         intro:
           'For performance bookings, choreographic commissions, studio visits, or gallery collaborations.',
-        note: 'Direct studio email: [hello@mariadelao.art] · Instagram: [@lao.art]',
+        directLabel: 'Or write directly',
         nameLabel: 'Your Name',
         emailLabel: 'Email Address',
         categoryLabel: 'Inquiry Type',
         messageLabel: 'Project or Message',
         submitLabel: 'Send Inquiry →',
+        sendingLabel: 'Sending…',
+        honeypotLabel: 'Leave this field empty',
         categories: {
           performance: 'Performance / Stage Booking',
           commission: 'Visual Art Commission',
           gallery: 'Art Gallery & Curatorial',
           press: 'Press & Residency',
+        },
+        success: (referenceId) =>
+          `Thank you — your inquiry has been received (reference ${referenceId}).`,
+        errors: {
+          name: 'Please enter your name (at least 2 characters).',
+          email: 'Please enter a valid email address.',
+          message: 'Please write a message of at least 10 characters.',
+          network: 'The message could not be sent. Please check your connection or write by email.',
+          timeout: 'The server took too long to answer. Please try again.',
+          rejected: 'Something went wrong on our side. Please try again or write by email.',
+          rateLimited: 'Too many messages in a short time. Please try again a little later.',
         },
       },
     },
@@ -269,6 +387,21 @@ export const UI_COPY: Readonly<Record<Locale, UiCopy>> = {
     closeLabel: 'Cerrar',
     themeGallery: 'Galería',
     themeStage: 'Escena',
+    a11y: {
+      home: 'María de la O — Inicio',
+      primaryNav: 'Navegación principal',
+      siteNav: 'Navegación del sitio',
+      switchLanguage: 'Switch to English',
+      switchTheme: 'Cambiar entre el tema Galería (claro) y Escena (oscuro)',
+      filterWorks: 'Filtrar obras por disciplina',
+      inspect: 'Ver en grande',
+      lightbox: 'Visor de obras',
+    },
+    lightbox: { prev: '← Anterior', next: 'Siguiente →' },
+    footer: {
+      tagline: 'Ballet · Danza Contemporánea · Arte Visual · Galería de Arte',
+      top: 'Arriba ↑',
+    },
     nav: [
       { index: '01', id: 'home', label: 'Inicio' },
       { index: '02', id: 'movement', label: 'Movimiento' },
@@ -301,13 +434,16 @@ export const UI_COPY: Readonly<Record<Locale, UiCopy>> = {
         title: 'El Gesto Traducido a la Superficie',
         intro:
           'Fuera de la sala de ensayo, el movimiento se vuelve huella física: yeso mineral, carbón y tinta sobre lino sin imprimar.',
+        quote: '«Cada pincelada conserva el tempo de un adagio o la suspensión exacta de un giro.»',
+        body: 'Trabajando directamente sobre el suelo con lino belga crudo, pigmentos minerales y carbón, La O traduce partituras coreográficas en obra plástica.',
+        cta: 'Ver el lienzo →',
       },
       gallery: {
         index: '04 / Práctica en Galería de Arte',
         title: 'Curando el Espacio y la Presencia',
         intro:
           'Su labor en galería de arte transforma la manera en que La O lee la arquitectura, las líneas de visión y el silencio.',
-        body: 'Sustituye los campos entre corchetes por la galería actual, fechas de exposición y créditos exactos de María de la O.',
+        body: 'Selección de créditos en galería, exposiciones y escena.',
       },
       about: {
         index: '05 / María de la O (La O)',
@@ -338,17 +474,30 @@ export const UI_COPY: Readonly<Record<Locale, UiCopy>> = {
         title: 'Iniciar una Conversación',
         intro:
           'Para funciones escénicas, encargos coreográficos, visitas de estudio o colaboraciones con galerías.',
-        note: 'Correo directo: [hello@mariadelao.art] · Instagram: [@lao.art]',
+        directLabel: 'O escribe directamente',
         nameLabel: 'Tu Nombre',
         emailLabel: 'Correo Electrónico',
         categoryLabel: 'Tipo de Consulta',
         messageLabel: 'Proyecto o Mensaje',
         submitLabel: 'Enviar Consulta →',
+        sendingLabel: 'Enviando…',
+        honeypotLabel: 'Deja este campo vacío',
         categories: {
           performance: 'Función / Escenario',
           commission: 'Encargo de Obra Visual',
           gallery: 'Galería y Curaduría',
           press: 'Prensa y Residencias',
+        },
+        success: (referenceId) =>
+          `Gracias: hemos recibido tu consulta (referencia ${referenceId}).`,
+        errors: {
+          name: 'Introduce tu nombre (al menos 2 caracteres).',
+          email: 'Introduce un correo electrónico válido.',
+          message: 'Escribe un mensaje de al menos 10 caracteres.',
+          network: 'No se pudo enviar el mensaje. Revisa tu conexión o escribe por correo.',
+          timeout: 'El servidor tardó demasiado en responder. Inténtalo de nuevo.',
+          rejected: 'Algo ha fallado por nuestra parte. Inténtalo de nuevo o escribe por correo.',
+          rateLimited: 'Demasiados mensajes en poco tiempo. Inténtalo un poco más tarde.',
         },
       },
     },

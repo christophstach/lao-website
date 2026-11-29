@@ -20,4 +20,9 @@
   --field-border: var(--color-border-strong);
   --field-focus: var(--color-accent);
   --field-padding-y: var(--space-3);
+  --field-error: var(--color-error);
+
+  --pill-inverse-border: var(--color-overlay-border);
+  --pill-inverse-ink: var(--color-overlay-ink);
+  --pill-inverse-hover: var(--color-overlay-ink);
 }

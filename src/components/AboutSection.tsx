@@ -29,9 +29,9 @@ export function AboutSection(props: AboutSectionProps) {
             <For each={props.store.copy().sections.about.practices}>
               {(practice) => (
                 <div class="practice-card">
-                  <div class="practice-card__label">{practice().label}</div>
-                  <h3 class="practice-card__title">{practice().title}</h3>
-                  <p class="practice-card__text">{practice().text}</p>
+                  <div class="practice-card__label">{practice.label}</div>
+                  <h3 class="practice-card__title">{practice.title}</h3>
+                  <p class="practice-card__text">{practice.text}</p>
                 </div>
               )}
             </For>

@@ -1,50 +1,96 @@
-import { Effect } from 'effect';
-import { Show, createSignal } from 'solid-js';
+import { Exit } from 'effect';
+import { createSignal, For, Show } from 'solid-js';
 
-import type { InquiryInput, InquiryReceipt } from '../domain/schemas';
+import { CONTACT } from '../domain/content';
+import type { InquiryError } from '../domain/errors';
+import type { InquiryCategory, InquiryField, InquiryReceipt } from '../domain/schemas';
 import { appRuntime } from '../runtime/app-runtime';
 import type { PortfolioStore } from '../runtime/state';
-import { InquiryService } from '../services/inquiry';
+import { InquiryService, isFieldValid } from '../services/inquiry';
 
 interface ContactSectionProps {
   readonly store: PortfolioStore;
 }
 
+type Status =
+  | { readonly kind: 'idle' }
+  | { readonly kind: 'sending' }
+  | { readonly kind: 'sent'; readonly receipt: InquiryReceipt }
+  | {
+      readonly kind: 'failed';
+      readonly error: Exclude<InquiryError['_tag'], 'InquiryValidationError'>;
+      readonly status?: number;
+    };
+
+const CATEGORIES: ReadonlyArray<InquiryCategory> = [
+  'performance',
+  'commission',
+  'gallery',
+  'press',
+];
+
 export function ContactSection(props: ContactSectionProps) {
-  const [name, setName] = createSignal('');
-  const [email, setEmail] = createSignal('');
-  const [category, setCategory] = createSignal<InquiryInput['category']>('performance');
-  const [message, setMessage] = createSignal('');
-  const [error, setError] = createSignal<string | null>(null);
-  const [receipt, setReceipt] = createSignal<InquiryReceipt | null>(null);
+  const [invalid, setInvalid] = createSignal<ReadonlyArray<InquiryField>>([]);
+  const [status, setStatus] = createSignal<Status>({ kind: 'idle' });
+
+  const t = () => props.store.copy().sections.contact;
+  const isInvalid = (field: InquiryField) => invalid().includes(field);
+
+  /** Clear a field's error as soon as the visitor fixes it. */
+  const revalidate = (field: InquiryField, value: string) => {
+    if (isInvalid(field) && isFieldValid(field, value)) {
+      setInvalid((fields) => fields.filter((f) => f !== field));
+    }
+  };
 
   const handleSubmit = async (event: SubmitEvent) => {
     event.preventDefault();
-    setError(null);
-    setReceipt(null);
+    if (status().kind === 'sending') return;
+    const form = event.currentTarget as HTMLFormElement;
+    const data = new FormData(form);
+    const text = (key: string) => String(data.get(key) ?? '');
 
-    const program = Effect.flatMap(InquiryService, (service) =>
-      service.submit({
-        name: name(),
-        email: email(),
-        category: category(),
-        message: message(),
-      }),
+    setStatus({ kind: 'sending' });
+    const exit = await appRuntime.runPromiseExit(
+      InquiryService.use((service) =>
+        service.submit({
+          name: text('name'),
+          email: text('email'),
+          category: text('category') as InquiryCategory,
+          message: text('message'),
+          website: text('website'),
+        }),
+      ),
     );
 
-    const exit = await appRuntime.runPromiseExit(program);
-    if (exit._tag === 'Success') {
-      setReceipt(exit.value);
-      setName('');
-      setEmail('');
-      setMessage('');
-    } else {
-      setError(
-        props.store.locale() === 'en'
-          ? 'Please enter your name, a valid email, and a message (at least 10 characters).'
-          : 'Por favor, introduce tu nombre, un correo válido y un mensaje (mínimo 10 caracteres).',
-      );
+    if (Exit.isSuccess(exit)) {
+      setInvalid([]);
+      setStatus({ kind: 'sent', receipt: exit.value });
+      form.reset();
+      return;
     }
+
+    const failure = exit.cause.reasons.find((reason) => reason._tag === 'Fail');
+    const error = failure?._tag === 'Fail' ? failure.error : undefined;
+    if (error?._tag === 'InquiryValidationError') {
+      setInvalid(error.fields);
+      setStatus({ kind: 'idle' });
+      const first = error.fields[0];
+      if (first) (form.elements.namedItem(first) as HTMLElement | null)?.focus();
+      return;
+    }
+    setStatus({
+      kind: 'failed',
+      error: error?._tag ?? 'InquiryNetworkError',
+      ...(error?._tag === 'InquiryRejectedError' ? { status: error.status } : {}),
+    });
+  };
+
+  const failureMessage = (failed: Extract<Status, { kind: 'failed' }>) => {
+    const errors = t().errors;
+    if (failed.error === 'InquiryTimeoutError') return errors.timeout;
+    if (failed.error === 'InquiryNetworkError') return errors.network;
+    return failed.status === 429 ? errors.rateLimited : errors.rejected;
   };
 
   return (
@@ -52,92 +98,157 @@ export function ContactSection(props: ContactSectionProps) {
       <div class="container">
         <div class="section__header">
           <div>
-            <span class="section__index">{props.store.copy().sections.contact.index}</span>
-            <h2 class="section__title">{props.store.copy().sections.contact.title}</h2>
+            <span class="section__index">{t().index}</span>
+            <h2 class="section__title">{t().title}</h2>
           </div>
         </div>
 
         <div class="contact-grid">
           <div>
-            <p class="hero__subtitle">{props.store.copy().sections.contact.intro}</p>
-            <p class="work-card__desc" style={{ 'margin-top': 'var(--space-6)' }}>
-              {props.store.copy().sections.contact.note}
-            </p>
+            <p class="hero__subtitle">{t().intro}</p>
+            <dl class="contact-direct">
+              <dt class="field__label">{t().directLabel}</dt>
+              <dd>
+                <a class="directional-link" href={`mailto:${CONTACT.email}`}>
+                  {CONTACT.email}
+                </a>
+              </dd>
+              <dt class="field__label">Instagram</dt>
+              <dd>
+                <a
+                  class="directional-link"
+                  href={`https://instagram.com/${CONTACT.instagram}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  @{CONTACT.instagram}
+                </a>
+              </dd>
+            </dl>
           </div>
 
           <form class="form-stack" onSubmit={(e) => void handleSubmit(e)} novalidate>
-            <label class="field">
-              <span class="field__label">{props.store.copy().sections.contact.nameLabel}</span>
+            <div class={['field', { 'is-invalid': isInvalid('name') }]}>
+              <label class="field__label" for="inquiry-name">
+                {t().nameLabel}
+              </label>
               <input
+                id="inquiry-name"
                 class="field__input"
+                name="name"
                 type="text"
-                value={name()}
-                onInput={(e) => setName(e.currentTarget.value)}
+                autocomplete="name"
+                maxlength="120"
                 required
+                aria-invalid={isInvalid('name') ? 'true' : undefined}
+                aria-describedby={isInvalid('name') ? 'inquiry-name-error' : undefined}
+                onInput={(e) => revalidate('name', e.currentTarget.value)}
               />
-            </label>
+              <Show when={isInvalid('name')}>
+                <span class="field__error" id="inquiry-name-error">
+                  {t().errors.name}
+                </span>
+              </Show>
+            </div>
 
-            <label class="field">
-              <span class="field__label">{props.store.copy().sections.contact.emailLabel}</span>
+            <div class={['field', { 'is-invalid': isInvalid('email') }]}>
+              <label class="field__label" for="inquiry-email">
+                {t().emailLabel}
+              </label>
               <input
+                id="inquiry-email"
                 class="field__input"
+                name="email"
                 type="email"
-                value={email()}
-                onInput={(e) => setEmail(e.currentTarget.value)}
+                autocomplete="email"
+                maxlength="254"
                 required
+                aria-invalid={isInvalid('email') ? 'true' : undefined}
+                aria-describedby={isInvalid('email') ? 'inquiry-email-error' : undefined}
+                onInput={(e) => revalidate('email', e.currentTarget.value)}
               />
-            </label>
+              <Show when={isInvalid('email')}>
+                <span class="field__error" id="inquiry-email-error">
+                  {t().errors.email}
+                </span>
+              </Show>
+            </div>
 
-            <label class="field">
-              <span class="field__label">{props.store.copy().sections.contact.categoryLabel}</span>
-              <select
-                class="field__select"
-                value={category()}
-                onChange={(e) => setCategory(e.currentTarget.value as InquiryInput['category'])}
-              >
-                <option value="performance">
-                  {props.store.copy().sections.contact.categories.performance}
-                </option>
-                <option value="commission">
-                  {props.store.copy().sections.contact.categories.commission}
-                </option>
-                <option value="gallery">
-                  {props.store.copy().sections.contact.categories.gallery}
-                </option>
-                <option value="press">
-                  {props.store.copy().sections.contact.categories.press}
-                </option>
+            <div class="field">
+              <label class="field__label" for="inquiry-category">
+                {t().categoryLabel}
+              </label>
+              <select id="inquiry-category" class="field__select" name="category">
+                <For each={CATEGORIES}>
+                  {(category) => <option value={category}>{t().categories[category]}</option>}
+                </For>
               </select>
-            </label>
+            </div>
 
-            <label class="field">
-              <span class="field__label">{props.store.copy().sections.contact.messageLabel}</span>
+            <div class={['field', { 'is-invalid': isInvalid('message') }]}>
+              <label class="field__label" for="inquiry-message">
+                {t().messageLabel}
+              </label>
               <textarea
+                id="inquiry-message"
                 class="field__textarea"
-                rows={4}
-                value={message()}
-                onInput={(e) => setMessage(e.currentTarget.value)}
+                name="message"
+                rows="5"
+                maxlength="5000"
                 required
+                aria-invalid={isInvalid('message') ? 'true' : undefined}
+                aria-describedby={isInvalid('message') ? 'inquiry-message-error' : undefined}
+                onInput={(e) => revalidate('message', e.currentTarget.value)}
               />
-            </label>
+              <Show when={isInvalid('message')}>
+                <span class="field__error" id="inquiry-message-error">
+                  {t().errors.message}
+                </span>
+              </Show>
+            </div>
 
-            <Show when={error()}>
-              {(msg) => <div class="form-feedback form-feedback--error">{msg()}</div>}
-            </Show>
+            {/* Honeypot: hidden from people, often filled in by bots. */}
+            <div class="honeypot" aria-hidden="true">
+              <label for="inquiry-website">{t().honeypotLabel}</label>
+              <input
+                id="inquiry-website"
+                name="website"
+                type="text"
+                tabindex="-1"
+                autocomplete="off"
+              />
+            </div>
 
-            <Show when={receipt()}>
-              {(rec) => (
-                <div class="form-feedback form-feedback--success">
-                  {props.store.locale() === 'en'
-                    ? `Inquiry validated and recorded (${rec().referenceId}).`
-                    : `Consulta validada y registrada (${rec().referenceId}).`}
-                </div>
-              )}
-            </Show>
+            <div aria-live="polite">
+              <Show
+                when={
+                  status().kind === 'sent'
+                    ? (status() as Extract<Status, { kind: 'sent' }>)
+                    : undefined
+                }
+              >
+                {(sent) => (
+                  <div class="form-feedback form-feedback--success">
+                    {t().success(sent().receipt.referenceId)}
+                  </div>
+                )}
+              </Show>
+              <Show
+                when={
+                  status().kind === 'failed'
+                    ? (status() as Extract<Status, { kind: 'failed' }>)
+                    : undefined
+                }
+              >
+                {(failed) => (
+                  <div class="form-feedback form-feedback--error">{failureMessage(failed())}</div>
+                )}
+              </Show>
+            </div>
 
             <div>
-              <button type="submit" class="btn-primary">
-                {props.store.copy().sections.contact.submitLabel}
+              <button type="submit" class="btn-primary" disabled={status().kind === 'sending'}>
+                {status().kind === 'sending' ? t().sendingLabel : t().submitLabel}
               </button>
             </div>
           </form>

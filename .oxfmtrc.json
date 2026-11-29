@@ -9,9 +9,5 @@
   "sortImports": {
     "order": "asc"
   },
-  "ignorePatterns": [
-    "dist/**",
-    "node_modules/**",
-    "public/**"
-  ]
+  "ignorePatterns": ["dist/**", "node_modules/**", "public/**", ".alchemy/**", "package-lock.json"]
 }

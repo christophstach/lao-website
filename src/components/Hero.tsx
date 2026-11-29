@@ -1,10 +1,13 @@
 import { For } from 'solid-js';
 
+import { PORTFOLIO_WORKS } from '../domain/content';
 import type { PortfolioStore } from '../runtime/state';
 
 interface HeroProps {
   readonly store: PortfolioStore;
 }
+
+const heroAlt = PORTFOLIO_WORKS.find((w) => w.image === '/images/hero-movement.jpg')?.alt;
 
 export function Hero(props: HeroProps) {
   return (
@@ -13,7 +16,7 @@ export function Hero(props: HeroProps) {
         <div>
           <div class="hero__eyebrow">
             <span>01</span>
-            <span>—</span>
+            <span aria-hidden="true">—</span>
             <span>{props.store.copy().hero.eyebrow}</span>
           </div>
 
@@ -28,18 +31,21 @@ export function Hero(props: HeroProps) {
           <div class="hero__links">
             <For each={props.store.copy().hero.links}>
               {(link) => (
-                <a class="directional-link" href={link().href}>
-                  {link().label}
+                <a class="directional-link" href={link.href}>
+                  {link.label}
                 </a>
               )}
             </For>
           </div>
         </div>
 
-        <figure class="hero__plate" style={{ margin: 0 }}>
+        <figure class="hero__plate">
           <img
             src="/images/hero-movement.jpg"
-            alt="Sculptural flowing silk shadow across warm limestone wall"
+            alt={heroAlt?.[props.store.locale()] ?? ''}
+            width="928"
+            height="1152"
+            fetchpriority="high"
           />
           <figcaption class="hero__caption">
             <span>{props.store.copy().hero.plateCaption}</span>

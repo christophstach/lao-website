@@ -1,42 +1,113 @@
 # María de la O (`La O`) — Portfolio Website
 
-Editorial portfolio for **María de la O** (known as **La O**) — professional ballet and contemporary dancer, visual artist, and art gallery collaborator.
+Editorial one-page portfolio for **María de la O** (known as **La O**): professional ballet and
+contemporary dancer, visual artist, and art gallery collaborator. Bilingual (EN / ES), with a
+light **Gallery** theme and a dark **Stage** theme.
 
 ## Stack
 
-- **SolidJS 2.0** (`solid-js@^2.0.0`, `@solidjs/web@^2.0.0`) — fine-grained signals, memos, accessor `<For>`, and split `createEffect(source, fn)`.
-- **Effect TS 4.x** (`effect@^4.1.7`) — typed `Schema` models, `Data.TaggedError`, `Context.Tag` services (`PortfolioService`, `PreferencesService`, `InquiryService`), and `ManagedRuntime`.
-- **Oxlint & Oxfmt** — configured via `.oxlintrc.json`, `.oxfmtrc.json`, and `.vscode/settings.json`.
-- **Token-Based CSS Design System** — 3-tier CSS custom properties (`primitives.css` → `semantic.css` → `components.css`) powering **Gallery Daylight** and **Stage Nocturne** themes.
+| Concern       | Tool                                                                          |
+| ------------- | ----------------------------------------------------------------------------- |
+| UI            | **Solid 2** (`solid-js`, `@solidjs/web`) + Vite 8 (`@solidjs/vite-plugin`)    |
+| Logic         | **Effect 4**: `Schema` validation, tagged errors, services + `ManagedRuntime` |
+| Lint / format | **oxlint** + **oxfmt**                                                        |
+| Styling       | Token-based CSS: `primitives.css` → `semantic.css` → `components.css`         |
+| Hosting       | **Cloudflare** (Worker with static assets + D1), deployed with **Alchemy** v2 |
 
-## Local Development
+## Requirements
+
+- **Node.js 24.11.1+** (Alchemy needs it; the site itself also builds on Node 22).
+- For deploying: a free Cloudflare account.
+
+## Local development
 
 ```bash
 npm install
-npm run dev
+npm run dev        # Vite only — fastest for design work; the contact form can't send here
+npm run dev:cf     # full stack via Alchemy: Worker + local D1 at http://localhost:1337
 ```
 
-## Quality Checks
+`npm run dev:cf` runs everything locally (Workers runtime + a local D1 database) and needs no
+Cloudflare account.
+
+## Quality checks
 
 ```bash
-npm run check        # typecheck + oxlint + oxfmt --check
-npm run lint:fix     # auto-fix with oxlint
-npm run format       # format with oxfmt
+npm run check      # typecheck (site, worker, infra) + oxlint + oxfmt --check
+npm run lint:fix
+npm run format
+npm run build
 ```
 
-## Push to GitHub (`lao-website`)
+## Project layout
 
-This archive includes an initialized local Git repository on branch `main`. Create the empty repository `lao-website` on GitHub, then push:
+```
+src/
+  domain/      schemas.ts (Effect Schema, shared with the Worker), content.ts, errors.ts
+  services/    preferences.ts (theme/locale storage), inquiry.ts (contact form client)
+  runtime/     Effect runtime + Solid store
+  components/  page sections, menu and lightbox (<dialog>-based)
+  styles/      tokens/ (primitives → semantic → components), reset.css, layout.css
+worker/        Cloudflare Worker: POST /api/inquiry → D1
+migrations/    D1 SQL migrations (applied automatically on deploy)
+alchemy.run.ts Cloudflare infrastructure (Alchemy stack)
+```
+
+## Deploying to Cloudflare (free tier only)
+
+Everything in `alchemy.run.ts` stays within Cloudflare's **free plan**:
+
+| Resource                  | Free-plan allowance                                                                              |
+| ------------------------- | ------------------------------------------------------------------------------------------------ |
+| Worker + static assets    | 100k Worker requests/day. Static files are free and don't count — only `/api/*` runs the Worker. |
+| D1 database (`Inquiries`) | 5 GB storage, 5M rows read and 100k rows written per day                                         |
+| Workers Logs              | Included (Logpush, which is paid, is turned off)                                                 |
+| URL                       | Free `*.workers.dev` subdomain                                                                   |
+
+First time only, log in:
 
 ```bash
-unzip lao-website.zip
-cd lao-website
-git remote set-url origin https://github.com/christophstach/lao-website.git
-git push -u origin main
+npx alchemy profile edit --add Cloudflare   # opens a browser (or paste an API token)
 ```
 
-*(Swap `christophstach` with your GitHub username or SSH URL `git@github.com:<user>/lao-website.git` if needed.)*
+Then:
 
-## Personalizing Content
+```bash
+npm run plan       # preview what will be created
+npm run deploy     # create/update everything; prints the site URL
+npm run destroy    # remove everything again
+```
 
-Edit `src/domain/content.ts` to replace the bracketed slots (`[Gallery Name]`, `[City]`, `[hello@mariadelao.art]`, `[@lao.art]`, and full biography) and drop María de la O's photography into `public/images/`.
+**State.** Alchemy records what it deployed in `.alchemy/` in this folder (git-ignored). Keep
+it: if it's lost, Alchemy no longer knows about the deployed resources. Alchemy can instead
+keep state in your Cloudflare account (`state: Cloudflare.state()` in `alchemy.run.ts`), but
+that uses Cloudflare's Secrets Store, so it isn't used here to stay strictly on free features.
+
+**CI.** Set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` instead of logging in.
+
+## Contact form
+
+The form posts to `/api/inquiry` (`worker/index.ts`). The Worker:
+
+- validates with the same Effect `Schema` as the browser (`src/domain/schemas.ts`);
+- accepts posts only from the site's own origin, caps the body at 16 KB;
+- drops bot submissions caught by a hidden honeypot field;
+- rate-limits to 5 inquiries per hour per sender (keyed on a SHA-256 hash of the IP — the raw IP
+  is never stored);
+- stores the inquiry in D1 and returns a reference number.
+
+Read inquiries in the Cloudflare dashboard (**Storage & Databases → D1 → Inquiries → Console**):
+
+```sql
+SELECT received_at, category, name, email, message FROM inquiries ORDER BY received_at DESC;
+```
+
+Inquiries are stored, not emailed. Email notifications can be added later, also for free, with
+Cloudflare Email Routing once the site is on a custom domain.
+
+## Personalizing content
+
+Edit `src/domain/content.ts`: replace the placeholders (`[Gallery Name]`, `[Venue]`, `[City]`,
+the bracketed biography note, and `CONTACT.email` / `CONTACT.instagram`) and drop María's
+photography into `public/images/`. Content is validated with Effect `Schema` at startup, so a
+missing translation or malformed entry fails loudly in development.

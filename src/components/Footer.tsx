@@ -5,17 +5,14 @@ interface FooterProps {
 }
 
 export function Footer(props: FooterProps) {
+  const year = new Date().getFullYear();
   return (
     <footer class="site-footer">
       <div class="container site-footer__inner">
-        <span>© {new Date().getFullYear()} María de la O (La O)</span>
-        <span>
-          {props.store.locale() === 'en'
-            ? 'Ballet · Contemporary Dance · Visual Art · Art Gallery'
-            : 'Ballet · Danza Contemporánea · Arte Visual · Galería de Arte'}
-        </span>
+        <span>© {year} María de la O (La O)</span>
+        <span>{props.store.copy().footer.tagline}</span>
         <a class="directional-link" href="#home">
-          Top ↑
+          {props.store.copy().footer.top}
         </a>
       </div>
     </footer>

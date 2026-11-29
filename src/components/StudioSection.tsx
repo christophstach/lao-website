@@ -1,8 +1,12 @@
+import { PORTFOLIO_WORKS } from '../domain/content';
 import type { PortfolioStore } from '../runtime/state';
 
 interface StudioSectionProps {
   readonly store: PortfolioStore;
 }
+
+const FEATURED_ID = 'study-03';
+const featured = PORTFOLIO_WORKS.find((w) => w.id === FEATURED_ID);
 
 export function StudioSection(props: StudioSectionProps) {
   return (
@@ -18,30 +22,26 @@ export function StudioSection(props: StudioSectionProps) {
 
         <div class="gallery-feature">
           <img
-            class="gallery-feature__image"
-            style={{ 'aspect-ratio': '4 / 5' }}
-            src="/images/studio-canvas.jpg"
-            alt="Mixed-media abstract choreographic canvas on raw Belgian linen"
+            class="gallery-feature__image gallery-feature__image--portrait"
+            src={featured?.image ?? '/images/studio-canvas.jpg'}
+            alt={featured?.alt[props.store.locale()] ?? ''}
+            width="928"
+            height="1152"
             loading="lazy"
+            decoding="async"
           />
           <div>
             <blockquote class="statement-quote">
-              {props.store.locale() === 'en'
-                ? '“Every brushstroke carries the tempo of an adagio or the sudden suspension of a turn.”'
-                : '«Cada pincelada conserva el tempo de un adagio o la suspensión exacta de un giro.»'}
+              {props.store.copy().sections.studio.quote}
             </blockquote>
-            <p class="work-card__desc">
-              {props.store.locale() === 'en'
-                ? 'Working directly on the floor with raw Belgian linen, mineral earth pigments, and charcoal, La O translates choreographic scores into tactile visual works.'
-                : 'Trabajando directamente sobre el suelo con lino belga crudo, pigmentos minerales y carbón, La O traduce partituras coreográficas en obra plástica.'}
-            </p>
-            <div style={{ 'margin-top': 'var(--space-6)' }}>
+            <p class="work-card__desc">{props.store.copy().sections.studio.body}</p>
+            <div class="stack-top">
               <button
                 type="button"
                 class="control-pill"
-                onClick={() => props.store.setLightboxIndex(2)}
+                onClick={() => props.store.setLightboxId(FEATURED_ID)}
               >
-                {props.store.locale() === 'en' ? 'Inspect Plate 03 →' : 'Inspeccionar Lámina 03 →'}
+                {props.store.copy().sections.studio.cta}
               </button>
             </div>
           </div>

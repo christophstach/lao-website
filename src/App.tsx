@@ -22,7 +22,7 @@ export function App() {
       <Header store={store} />
       <MenuOverlay store={store} />
 
-      <main id="main-content">
+      <main id="main-content" tabindex="-1">
         <Hero store={store} />
         <MovementSection store={store} />
         <StudioSection store={store} />
