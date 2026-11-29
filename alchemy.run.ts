@@ -6,8 +6,9 @@
  *   asset requests are free and don't count against it). The Worker renders
  *   pages (SSR) and runs the contact-form server function; JS, CSS and images
  *   are served straight from assets.
- * - D1 database for contact-form inquiries (free plan: 5 GB storage,
- *   5M rows read / 100k rows written per day).
+ * - Contact-form inquiries are emailed, not stored: a `send_email` binding
+ *   (Email Routing, free) delivers each one to a configurable, verified
+ *   destination address. A Rate Limiting binding (free) throttles senders.
  * - Workers Logs (included in the free plan). Logpush, which is paid, stays off.
  * - The public URL is the free `*.workers.dev` subdomain.
  *
@@ -23,6 +24,7 @@
 import * as Cloudflare from '@alchemy.run/cloudflare';
 import * as Alchemy from 'alchemy';
 import { localState } from 'alchemy/State';
+import * as Config from 'effect/Config';
 import * as Effect from 'effect/Effect';
 import * as Layer from 'effect/Layer';
 
@@ -45,26 +47,57 @@ const stageSuffix = (stage: string) => {
 /** Worker name: `lao` in production (https://lao.<subdomain>.workers.dev), `lao-<stage>` otherwise. */
 export const workerName = (stage: string) => `lao${stageSuffix(stage)}`;
 
-/** D1 database name: `lao-inquiries` in production, `lao-<stage>-inquiries` otherwise. */
-export const databaseName = (stage: string) => `lao${stageSuffix(stage)}-inquiries`;
-
-export const Inquiries = Effect.flatMap(Alchemy.Stage, (stage) =>
-  Cloudflare.D1.Database('Inquiries', {
-    name: databaseName(stage),
-    migrations: './migrations',
-  }),
-);
+/**
+ * Where inquiries go, read from the environment (or `.env`) when the stack is planned/deployed:
+ *
+ * - `INQUIRY_TO_EMAIL`   destination inbox. Registered as an Email Routing destination address;
+ *                        Cloudflare emails it a verification link that must be clicked once.
+ * - `INQUIRY_FROM_EMAIL` sender, an address on a domain of this account with Email Routing
+ *                        enabled (e.g. `web@example.com`). It needs no mailbox.
+ *
+ * `alchemy dev` falls back to example addresses: there, mail is written as `.eml` files to
+ * `.alchemy/local/email` instead of being delivered.
+ */
+const inquiryMailConfig = Effect.gen(function* () {
+  const dev = yield* Alchemy.ALCHEMY_DEV;
+  const address = (name: string, devDefault: string) =>
+    dev
+      ? Config.NonEmptyString(name).pipe(Config.withDefault(devDefault))
+      : Config.NonEmptyString(name);
+  return {
+    dev,
+    to: yield* address('INQUIRY_TO_EMAIL', 'inbox@example.com'),
+    from: yield* address('INQUIRY_FROM_EMAIL', 'web@example.com'),
+  };
+  // A missing address stops the deploy with the ConfigError naming the variable.
+}).pipe(Effect.orDie);
 
 export const Website = Cloudflare.Website.Vite(
   'Website',
   Effect.gen(function* () {
     const stage = yield* Alchemy.Stage;
+    const mail = yield* inquiryMailConfig;
+    // Verified destination for the `send_email` binding (account-wide, adopted if it exists).
+    if (!mail.dev) yield* Cloudflare.Email.Address('InquiryRecipient', { email: mail.to });
     return {
       name: workerName(stage),
       // No `main`: the Worker entry is Solid's SSR handler (the `ssr` environment's
       // `index`), which renders pages and serves "use server" functions at /_server.
       // Static files (JS, CSS, images) are served from assets without running the Worker.
-      env: { DB: Inquiries },
+      env: {
+        // Email Routing can only send to verified destinations; pinned to the one inbox.
+        INQUIRY_EMAIL: Cloudflare.Email.SendEmail('INQUIRY_EMAIL', {
+          destinationAddress: mail.to,
+          allowedSenderAddresses: [mail.from],
+        }),
+        INQUIRY_FROM: mail.from,
+        INQUIRY_TO: mail.to,
+        // Per-IP throttle (counted per Cloudflare location; periods can only be 10 or 60 s).
+        INQUIRY_RATE_LIMIT: Cloudflare.Workers.RateLimit('INQUIRY_RATE_LIMIT', {
+          namespaceId: 1001,
+          simple: { limit: 3, period: 60 },
+        }),
+      },
       logpush: false,
     };
   }),

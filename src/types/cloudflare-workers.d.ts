@@ -1,21 +1,33 @@
 /**
  * The slice of the Cloudflare Workers runtime the server code uses. Declared here instead of
  * loading @cloudflare/workers-types, whose globals clash with the DOM types of the app.
- * Query results are `unknown` on purpose: callers decode them with Effect Schema.
  */
 declare module 'cloudflare:workers' {
-  export type D1Value = string | number | null;
+  import type { EmailMessage } from 'cloudflare:email';
 
-  export interface D1PreparedStatement {
-    bind(...values: ReadonlyArray<D1Value>): D1PreparedStatement;
-    first(): Promise<unknown>;
-    run(): Promise<unknown>;
+  /** `send_email` binding (Email Routing): delivers a raw MIME message to a verified address. */
+  export interface SendEmail {
+    send(message: EmailMessage): Promise<unknown>;
   }
 
-  export interface D1Database {
-    prepare(query: string): D1PreparedStatement;
+  /** Rate Limiting binding: `success` is false once the key is over its limit. */
+  export interface RateLimit {
+    limit(options: { readonly key: string }): Promise<{ readonly success: boolean }>;
   }
 
-  /** Bindings from alchemy.run.ts (`env: { DB: Inquiries }`). */
-  export const env: { readonly DB?: D1Database };
+  /** Bindings from alchemy.run.ts (`env: { INQUIRY_EMAIL, … }`). */
+  export const env: {
+    readonly INQUIRY_EMAIL?: SendEmail;
+    readonly INQUIRY_RATE_LIMIT?: RateLimit;
+    readonly INQUIRY_FROM?: string;
+    readonly INQUIRY_TO?: string;
+  };
+}
+
+declare module 'cloudflare:email' {
+  export class EmailMessage {
+    constructor(from: string, to: string, raw: string);
+    readonly from: string;
+    readonly to: string;
+  }
 }

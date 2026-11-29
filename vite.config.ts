@@ -12,11 +12,11 @@ export default defineConfig({
       serverFunctions: true,
     }),
   ],
-  // Provided by the Cloudflare Workers runtime; never bundled. `build` (not only the ssr
+  // `cloudflare:*` modules are provided by the Cloudflare Workers runtime; never bundled. `build` (not only the ssr
   // environment) because the plugin's buildApp hook runs a further build that resolves it too.
-  ssr: { external: ['cloudflare:workers'] },
+  ssr: { external: ['cloudflare:workers', 'cloudflare:email'] },
   build: {
     target: 'es2023',
-    rolldownOptions: { external: ['cloudflare:workers'] },
+    rolldownOptions: { external: ['cloudflare:workers', 'cloudflare:email'] },
   },
 });

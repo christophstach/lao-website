@@ -12,7 +12,7 @@ light **Gallery** theme and a dark **Stage** theme.
 | Logic         | **Effect 4**: `Schema` validation, tagged errors, services + `ManagedRuntime`                                          |
 | Lint / format | **oxlint** + **oxfmt**                                                                                                 |
 | Styling       | Token-based CSS: `primitives.css` → `semantic.css` → `components.css`                                                  |
-| Hosting       | **Cloudflare** (Worker: SSR + server functions, static assets, D1), deployed with **Alchemy** v2                       |
+| Hosting       | **Cloudflare** (Worker: SSR + server functions, static assets, Email Routing), deployed with **Alchemy** v2            |
 
 ## Requirements
 
@@ -24,11 +24,12 @@ light **Gallery** theme and a dark **Stage** theme.
 ```bash
 npm install
 npm run dev        # Vite with SSR in Node — fastest for design work; the form answers "unavailable"
-npm run dev:cf     # full stack via Alchemy: SSR + server functions in workerd + local D1 at :1337
+npm run dev:cf     # full stack via Alchemy: SSR + server functions in workerd at :1337
 ```
 
-`npm run dev:cf` runs everything locally (Workers runtime + a local D1 database) and needs no
-Cloudflare account.
+`npm run dev:cf` runs everything locally (Workers runtime + a local email simulator) and needs no
+Cloudflare account. Inquiries sent there are written to `.alchemy/local/email/*.eml` instead of
+being delivered.
 
 ## Quality checks
 
@@ -67,7 +68,7 @@ Two layers, both run automatically on every push and pull request
 - **Lint** (`npm run lint`): all 36 oxlint `jsx-a11y` rules on the source — alt text, ARIA
   usage, labels, keyboard handlers, link text, `tabindex`, and more.
 - **Rendered page** (`npm run test:a11y`): Playwright opens the site served by `alchemy dev`
-  (server-rendered, with the real server function and a local D1) and runs
+  (server-rendered, with the real server function and the local email simulator) and runs
   [axe-core](https://github.com/dequelabs/axe-core) against WCAG 2.0–2.2 A/AA plus best
   practices. It covers both themes × all three languages × desktop and mobile, and each interactive
   state: the open menu, the artwork viewer, the contact form showing errors, and after sending.
@@ -86,12 +87,12 @@ src/
   pages/       PortfolioPage (the one-page site), NotFoundPage
   domain/      schemas.ts (Effect Schema, shared by client and server), content.ts, preferences.ts
   services/    preferences.ts (locale/theme cookies), inquiry.ts (contact form client)
-  server/      submit-inquiry.ts ("use server") → inquiries.ts (validation, rate limit, D1);
+  server/      submit-inquiry.ts ("use server") → inquiries.ts (validation, rate limit, email),
+               inquiry-mail.ts (the MIME message);
                middleware.ts (CSP nonce, security headers, language redirects)
   runtime/     Effect runtime + Solid store
   components/  SiteLayout (router root: store, head tags), page sections, menu and lightbox
   styles/      tokens/ (primitives → semantic → components), reset.css, layout.css
-migrations/    D1 SQL migrations (applied automatically on deploy)
 alchemy.run.ts Cloudflare infrastructure (Alchemy stack)
 ```
 
@@ -99,12 +100,13 @@ alchemy.run.ts Cloudflare infrastructure (Alchemy stack)
 
 Everything in `alchemy.run.ts` stays within Cloudflare's **free plan**:
 
-| Resource                  | Free-plan allowance                                                                              |
-| ------------------------- | ------------------------------------------------------------------------------------------------ |
-| Worker + static assets    | 100k Worker requests/day (page views + form submissions). Static files are free and don't count. |
-| D1 database (`Inquiries`) | 5 GB storage, 5M rows read and 100k rows written per day                                         |
-| Workers Logs              | Included (Logpush, which is paid, is turned off)                                                 |
-| URL                       | Free `*.workers.dev` subdomain                                                                   |
+| Resource               | Free-plan allowance                                                                              |
+| ---------------------- | ------------------------------------------------------------------------------------------------ |
+| Worker + static assets | 100k Worker requests/day (page views + form submissions). Static files are free and don't count. |
+| Email Routing          | Free; `send_email` delivers to verified destination addresses on the account                     |
+| Rate Limiting binding  | Free; per-IP throttle of the contact form                                                        |
+| Workers Logs           | Included (Logpush, which is paid, is turned off)                                                 |
+| URL                    | Free `*.workers.dev` subdomain                                                                   |
 
 First time only, log in:
 
@@ -130,8 +132,10 @@ Secrets Store: 100 secrets per account). `npm run dev:cf` uses throwaway local s
 
 **Automatic deploys.** The `deploy` job in `.github/workflows/checks.yml` deploys stage `prod` after
 every successful push to `main` (or by hand: Actions → Checks → Run workflow). It needs the repository
-secret `CLOUDFLARE_API_TOKEN`: an API token with Workers Scripts, D1 and Secrets Store **Edit** and
-Account Settings **Read**. The account ID is pinned in `alchemy.run.ts` and the workflow.
+secret `CLOUDFLARE_API_TOKEN`: an API token with Workers Scripts, Email Routing Addresses and Secrets Store
+**Edit** and Account Settings **Read**, plus the repository variables `INQUIRY_TO_EMAIL` and
+`INQUIRY_FROM_EMAIL` (see [Contact form](#contact-form)). The account ID is pinned in `alchemy.run.ts`
+and the workflow.
 
 ## Contact form
 
@@ -142,18 +146,30 @@ the Worker. It:
 - accepts calls only from the site's own origin (built into Solid's server functions) and caps
   the input at 16 KB;
 - drops bot submissions caught by a hidden honeypot field;
-- rate-limits to 5 inquiries per hour per sender (keyed on a SHA-256 hash of the IP — the raw IP
-  is never stored);
-- stores the inquiry in D1 and returns a reference number.
+- rate-limits to 3 inquiries per minute per IP (Cloudflare Rate Limiting binding; nothing is
+  stored);
+- emails the inquiry to the configured inbox through Cloudflare Email Routing (`send_email`
+  binding) and returns a reference number. Reply-To is the sender, so answering the email answers
+  them. Nothing is stored on Cloudflare.
 
-Read inquiries in the Cloudflare dashboard (**Storage & Databases → D1 → lao-inquiries → Console**):
+**Configuring the inbox.** Two settings, read when deploying (shell environment, `.env`, or — for the
+CI deploy — repository variables under Settings → Secrets and variables → Actions → Variables):
 
-```sql
-SELECT received_at, category, name, email, message FROM inquiries ORDER BY received_at DESC;
-```
+| Variable             | Meaning                                                                                       |
+| -------------------- | --------------------------------------------------------------------------------------------- |
+| `INQUIRY_TO_EMAIL`   | Where inquiries go. Any address; registered as an Email Routing destination address.          |
+| `INQUIRY_FROM_EMAIL` | Sender, e.g. `web@your-domain.com`, on a domain in this Cloudflare account with Email Routing |
 
-Inquiries are stored, not emailed. Email notifications can be added later, also for free, with
-Cloudflare Email Routing once the site is on a custom domain.
+Email Routing only sends from a domain that is on Cloudflare, so this needs a domain in the account
+(adding a domain and Email Routing are free; the site itself can stay on `workers.dev`). One-time setup:
+
+1. Cloudflare dashboard → your domain → **Email → Email Routing** → enable it (adds the MX/SPF
+   records). The sender address needs no mailbox or routing rule.
+2. Set both variables and deploy. The first deploy with a new `INQUIRY_TO_EMAIL` registers it and
+   Cloudflare emails it a verification link; **click it** — until then sending fails and the form
+   answers "unavailable" (logged in Workers Logs as `Inquiry email unavailable`).
+
+To change the inbox, change `INQUIRY_TO_EMAIL` and deploy again (and verify the new address).
 
 ## Personalizing content
 

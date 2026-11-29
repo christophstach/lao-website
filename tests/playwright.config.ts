@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
-/** `alchemy dev`: SSR + server functions in the Workers runtime, with a local D1 database. */
+/** `alchemy dev`: SSR + server functions in the Workers runtime, with a local email simulator. */
 const PORT = 1337;
 
 export default defineConfig({

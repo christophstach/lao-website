@@ -3,8 +3,8 @@
  * rendered page in every theme × language, on desktop and mobile, and on each interactive
  * state (menu, artwork viewer, form errors, form success).
  *
- * Runs against `alchemy dev` (Workers runtime + local D1), so the contact form is the real
- * server function end to end.
+ * Runs against `alchemy dev` (Workers runtime + local email simulator), so the contact form is
+ * the real server function end to end; sent mail lands in `.alchemy/local/email/*.eml`.
  *
  *   npm run test:a11y
  */

@@ -4,7 +4,7 @@ Guidance for AI coding agents working in this repository (Claude Code reads it v
 
 One-page bilingual (EN/ES) portfolio for the dancer and artist María de la O ("La O"): Solid 2 in
 **start mode with SSR** (`@solidjs/vite-plugin` `start: true, ssr: true, serverFunctions: true`), Effect 4,
-a `"use server"` function + D1 for the contact form, on a Cloudflare Worker deployed with Alchemy v2.
+a `"use server"` function that emails the contact form via Cloudflare Email Routing, on a Cloudflare Worker deployed with Alchemy v2.
 
 ## Commands
 
@@ -12,8 +12,8 @@ Requires Node 24.11.1+ (Alchemy refuses older; the Vite site alone runs on 22).
 
 ```bash
 npm install              # also runs `prepare`: effect-tsgo patches typescript + oxlint in node_modules
-npm run dev              # Vite SSR in Node: pages work, the contact form answers "unavailable" (no D1)
-npm run dev:cf           # full stack via `alchemy dev`: SSR + server functions in workerd + local D1 at http://localhost:1337, no login
+npm run dev              # Vite SSR in Node: pages work, the contact form answers "unavailable" (no bindings)
+npm run dev:cf           # full stack via `alchemy dev`: SSR + server functions in workerd + local email simulator (mail → `.alchemy/local/email/*.eml`) at http://localhost:1337, no login
 npm run build
 npm run check            # typecheck (3 projects) + oxlint + oxfmt --check — what CI runs first
 npm run test:a11y        # Playwright + axe against `alchemy dev` on :1337 (reuses a running one locally)
@@ -26,12 +26,13 @@ npm run plan | deploy | destroy                # Alchemy; needs `npx alchemy pro
   `tests/` (Node types; also covers `tests/playwright.config.ts`), `tsconfig.infra.json` (`alchemy.run.ts`).
   A new file outside these is not type-checked or linted with the right types. Server code gets
   `cloudflare:workers` from the hand-written `src/types/cloudflare-workers.d.ts` (not
-  `@cloudflare/workers-types`, whose globals clash with the DOM lib); D1 results are `unknown` → decode.
+  `@cloudflare/workers-types`, whose globals clash with the DOM lib), also `cloudflare:email`.
 - `npx tsc --version` must show `+effect-tsgo`; if not, re-run `npm install` (the patch was lost).
 - Playwright: on a fresh machine run `npx playwright install chromium`, or set `PW_CHROMIUM_PATH` to an
   existing Chromium executable.
 - CI: `.github/workflows/checks.yml` runs `npm ci`, `npm run check`, `npm run test:a11y` on every push/PR;
-  its `deploy` job then deploys stage `prod` from `main` (secret `CLOUDFLARE_API_TOKEN`). Deploying from a
+  its `deploy` job then deploys stage `prod` from `main` (secret `CLOUDFLARE_API_TOKEN`, repository variables
+  `INQUIRY_TO_EMAIL` / `INQUIRY_FROM_EMAIL`). Deploying from a
   sandboxed agent session whose proxy injects the Cloudflare token (e.g. Claude Code on the web) fails at
   the asset upload: the proxy overwrites the `Authorization` header on api.cloudflare.com, clobbering
   Cloudflare's upload-session JWT — deploy via CI instead.
@@ -97,9 +98,13 @@ contact form inspects `exit.cause.reasons` to tell validation failures (per-fiel
 is called from `services/inquiry.ts`; the plugin compiles it to an RPC to `/_server` (same-origin
 protected by `@solidjs/web`). It reads the request (IP, language) via `getRequestEvent()` before any
 await and delegates to `src/server/inquiries.ts` (`import 'server-only'`): decode with the shared
-`InquiryRequestSchema`, honeypot (`website`), per-IP-hash rate limit (5/hour), insert into D1. D1 comes
-from `await import('cloudflare:workers')` (externalized in `vite.config.ts`); outside workerd it is
-missing and the function returns `{ ok: false, error: 'unavailable' }`. The result is an
+`InquiryRequestSchema`, honeypot (`website`), per-IP rate limit (`env.INQUIRY_RATE_LIMIT`, Rate Limiting
+binding, 3/minute), then a raw MIME mail built by `src/server/inquiry-mail.ts` (labels from
+`UI_COPY.es`, user input only as RFC 2047 encoded-words or a strictly checked Reply-To) sent with
+`env.INQUIRY_EMAIL.send(new EmailMessage(…))` (`send_email` binding, Email Routing) from
+`env.INQUIRY_FROM` to `env.INQUIRY_TO`. Nothing is stored. Bindings come from
+`await import('cloudflare:workers')` / `'cloudflare:email'` (externalized in `vite.config.ts`); outside
+workerd they are missing and the function returns `{ ok: false, error: 'unavailable' }`. The result is an
 `InquiryResultSchema` union the client decodes, never trusts. `src/domain/schemas.ts` must stay free
 of DOM/Node imports since both sides use it.
 
@@ -107,11 +112,13 @@ of DOM/Node imports since both sides use it.
 Worker with static assets; with no `main`, the Worker entry is Solid's SSR handler (the `ssr`
 environment's `index`), which renders pages and serves `/_server`. Static files are served from assets
 without invoking the Worker; every page view and form submission counts toward the free 100k
-requests/day. The D1 database `Inquiries` is bound as `env.DB`; `migrations/*.sql` apply in numeric order
-on deploy and on `alchemy dev`.
-Resource names come from the stage (`workerName` / `databaseName` in `alchemy.run.ts`): Worker `lao` and D1
-`lao-inquiries` for `prod` (https://lao.christophstach.workers.dev), `lao-<stage>` / `lao-<stage>-inquiries`
-otherwise. Renaming a D1 database replaces it (data lost) — export rows first.
+requests/day. The inbox is configurable: `INQUIRY_TO_EMAIL` (registered as an Email Routing destination
+address via `Cloudflare.Email.Address`; Cloudflare mails it a verification link to click once) and
+`INQUIRY_FROM_EMAIL` (an address on a domain of the account with Email Routing enabled — set up once in
+the dashboard, not managed here), read with Effect `Config` at plan/deploy; `alchemy dev` defaults both
+to `@example.com` addresses and skips the `Address` resource.
+Resource names come from the stage (`workerName` in `alchemy.run.ts`): Worker `lao` for `prod`
+(https://lao.christophstach.workers.dev), `lao-<stage>` otherwise.
 State store: `Cloudflare.state()` for deploys, local `.alchemy/` under `alchemy dev` (chosen via
 `Alchemy.ALCHEMY_DEV`). Constraint from the owner: **only Cloudflare free-tier features** (no Logpush,
 no paid limits/placement; workers.dev URL).
