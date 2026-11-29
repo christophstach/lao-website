@@ -1,8 +1,8 @@
 import 'server-only';
 import { Context, Effect, Layer } from 'effect';
 
-import { InquiryFailure } from '../domain/errors';
-import type { InquiryReceipt, InquiryRequest } from '../domain/schemas';
+import { InquiryFailure } from '../shared/errors';
+import type { InquiryReceipt, InquiryRequest } from '../shared/schemas';
 import { buildInquiryMail } from './inquiry-mail';
 
 /** What the notification email is made from; the addresses come from the mailer. */

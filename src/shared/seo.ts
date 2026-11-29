@@ -1,4 +1,5 @@
-import { CONTACT, PORTFOLIO_WORKS, UI_COPY } from './content';
+import { UI_COPY } from '../content/ui-copy';
+import { CONTACT, PORTFOLIO_WORKS } from '../content/works';
 import { DEFAULT_LOCALE, INTERNATIONAL_LOCALE, LOCALES, LOCALE_PATH } from './preferences';
 import type { Locale, WorkDiscipline } from './schemas';
 

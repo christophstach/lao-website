@@ -7,8 +7,8 @@ import {
   LOCALE_PATH,
   localeFromAcceptLanguage,
   parsePreferenceCookies,
-} from '../domain/preferences';
-import { robotsTxt, sitemapXml } from '../domain/seo';
+} from '../shared/preferences';
+import { robotsTxt, sitemapXml } from '../shared/seo';
 
 /**
  * Start-mode middleware (`start.middleware` in vite.config.ts): fronts every request the

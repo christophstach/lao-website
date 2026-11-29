@@ -1,11 +1,11 @@
 import { useHead } from '@solidjs/web';
 import type { HeadTag, JSX } from '@solidjs/web';
 
-import { UI_COPY } from '../domain/content';
-import { INTERNATIONAL_LOCALE, LOCALES, THEME_COLOR } from '../domain/preferences';
-import type { Locale } from '../domain/schemas';
-import { OG_IMAGE, SITE_NAME, jsonForScript, structuredData } from '../domain/seo';
+import { UI_COPY } from '../content/ui-copy';
 import { PortfolioContext, createPortfolioStore } from '../runtime/state';
+import { INTERNATIONAL_LOCALE, LOCALES, THEME_COLOR } from '../shared/preferences';
+import type { Locale } from '../shared/schemas';
+import { OG_IMAGE, SITE_NAME, jsonForScript, structuredData } from '../shared/seo';
 import { Footer } from './Footer';
 import { Header } from './Header';
 import { Lightbox } from './Lightbox';

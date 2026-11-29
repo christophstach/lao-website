@@ -1,14 +1,14 @@
 import { Effect, Layer, Schema } from 'effect';
 import { describe, expect, it } from 'vitest';
 
-import { InquiryFailure } from '../../src/domain/errors';
-import { InquiryResultSchema } from '../../src/domain/schemas';
 import { handleInquiry } from '../../src/server/inquiries';
 import {
   InquiryMailer,
   InquiryRateLimiter,
   type InquiryDraft,
 } from '../../src/server/inquiry-services';
+import { InquiryFailure } from '../../src/shared/errors';
+import { InquiryResultSchema } from '../../src/shared/schemas';
 
 const context = { ip: '203.0.113.7', locale: 'es-ES' };
 

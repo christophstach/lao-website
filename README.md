@@ -86,7 +86,9 @@ src/
   App.tsx      the app (start mode entry): the router; Document.tsx: <html>, head, fonts, theme script
   router.ts    @solidjs/router: / (Spanish), /ca (Catalan), /en (English), everything else 404
   pages/       PortfolioPage (the one-page site), NotFoundPage
-  domain/      schemas.ts (Effect Schema, shared by client and server), content.ts, preferences.ts
+  shared/      pure code used by browser, SSR and Worker: schemas.ts (Effect Schema), errors.ts,
+               preferences.ts (locales, cookies), seo.ts
+  content/     works.ts (contact, works, archive), ui-copy.ts (all UI text in es/ca/en)
   services/    preferences.ts (locale/theme cookies), inquiry.ts (contact form client)
   server/      submit-inquiry.ts ("use server") → inquiries.ts (validation, rate limit, email),
                inquiry-mail.ts (the MIME message);
@@ -143,7 +145,7 @@ and the workflow.
 The form calls the server function `submitInquiry` (`src/server/submit-inquiry.ts`), which runs in
 the Worker. It:
 
-- validates with the same Effect `Schema` as the browser (`src/domain/schemas.ts`);
+- validates with the same Effect `Schema` as the browser (`src/shared/schemas.ts`);
 - accepts calls only from the site's own origin (built into Solid's server functions) and caps
   the input at 16 KB;
 - drops bot submissions caught by a hidden honeypot field;
@@ -176,7 +178,7 @@ answers "unavailable" — set them once the domain exists. To change the inbox, 
 
 ## Personalizing content
 
-Edit `src/domain/content.ts`: replace the placeholders (`[Gallery Name]`, `[Venue]`, `[City]`,
+Edit `src/content/works.ts` (UI text: `src/content/ui-copy.ts`): replace the placeholders (`[Gallery Name]`, `[Venue]`, `[City]`,
 the bracketed biography note, and `CONTACT.email` / `CONTACT.instagram`) and drop María's
 photography into `public/images/`. Content is validated with Effect `Schema` at startup, so a
 missing translation or malformed entry fails loudly in development.

@@ -1,7 +1,7 @@
 import { For } from 'solid-js';
 
-import type { Discipline } from '../domain/schemas';
 import { usePortfolioStore } from '../runtime/state';
+import type { Discipline } from '../shared/schemas';
 
 const DISCIPLINES: ReadonlyArray<Discipline> = [
   'all',

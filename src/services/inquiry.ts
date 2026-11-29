@@ -1,20 +1,20 @@
 import { Context, Effect, Layer, Option, Schedule, Schema, SchemaIssue } from 'effect';
 
+import { submitInquiry } from '../server/submit-inquiry';
 import {
   InquiryNetworkError,
   InquiryRejectedError,
   InquiryTimeoutError,
   InquiryValidationError,
   type InquiryError,
-} from '../domain/errors';
+} from '../shared/errors';
 import {
   InquiryInputSchema,
   InquiryResultSchema,
   inquiryFields,
   type InquiryField,
   type InquiryReceipt,
-} from '../domain/schemas';
-import { submitInquiry } from '../server/submit-inquiry';
+} from '../shared/schemas';
 
 /** Raw form values: plain strings, validated and narrowed by the service. */
 export interface InquiryFormInput {

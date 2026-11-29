@@ -10,11 +10,12 @@ import {
   useContext,
 } from 'solid-js';
 
-import { PORTFOLIO_WORKS, UI_COPY } from '../domain/content';
-import type { PreferenceStorageError } from '../domain/errors';
-import { LOCALE_PATH, localeFromPath } from '../domain/preferences';
-import type { Discipline, Locale, Theme, WorkItem } from '../domain/schemas';
+import { UI_COPY } from '../content/ui-copy';
+import { PORTFOLIO_WORKS } from '../content/works';
 import { PreferencesService } from '../services/preferences';
+import type { PreferenceStorageError } from '../shared/errors';
+import { LOCALE_PATH, localeFromPath } from '../shared/preferences';
+import type { Discipline, Locale, Theme, WorkItem } from '../shared/schemas';
 import { appRuntime } from './app-runtime';
 
 /** Origin of the page (`https://…`), for the absolute URLs in canonical and hreflang links. */

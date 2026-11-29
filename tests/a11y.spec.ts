@@ -20,11 +20,11 @@ type Locale = (typeof LOCALES)[number];
 
 const BASE_URL = 'http://localhost:1337';
 
-/** Each language has its own URL: Spanish is the main language at `/` (src/domain/preferences.ts). */
+/** Each language has its own URL: Spanish is the main language at `/` (src/shared/preferences.ts). */
 const LOCALE_PATH: Readonly<Record<Locale, string>> = { es: '/', ca: '/ca', en: '/en' };
 
 const open = async (page: Page, theme: Theme, locale: Locale, path = LOCALE_PATH[locale]) => {
-  // The theme is a cookie so the server renders it (see src/domain/preferences.ts). The
+  // The theme is a cookie so the server renders it (see src/shared/preferences.ts). The
   // language cookie (an explicit choice) keeps `/` from redirecting the English-language
   // test browser to `/en`.
   await page.context().addCookies([

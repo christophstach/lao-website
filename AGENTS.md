@@ -55,7 +55,7 @@ effects, `onSettled` or event handlers, or branch on `isServer` — never at mod
 Barcelona), `/ca` (Catalan) and `/en` (English, also `hreflang="x-default"`) are one route
 (`/:locale?` with `matchFilters`), so switching language keeps the page mounted; every other path is
 `pages/NotFoundPage.tsx` (`httpStatus(404)`, `noindex`). `DEFAULT_LOCALE`, `INTERNATIONAL_LOCALE`,
-`LOCALES` and `LOCALE_PATH` in `src/domain/preferences.ts` are the single source for this. The server
+`LOCALES` and `LOCALE_PATH` in `src/shared/preferences.ts` are the single source for this. The server
 render reads the request URL by itself. `explicitLinks: true`: only anchors with a `link` attribute are
 client-side navigations (the language links, the 404 home link; typed in `src/types/router-links.d.ts`).
 In-page anchors (`${localePath(locale)}#movement`, …) stay native so they also move focus (the skip
@@ -75,14 +75,15 @@ and provides it with `<PortfolioContext value={store}>`; components read it with
 lightbox state, and the derived `copy()` (current-locale UI strings) and `filteredWorks()`. `SiteLayout`
 also sets the head tags with `useHead`: title, description, canonical, `hreflang` alternates, Open Graph.
 
-**Content and i18n live in `src/domain/content.ts`.** Works and archive entries are raw arrays checked at
+**Content and i18n live in `src/content/`**: `works.ts` (contact details, works, archive) and
+`ui-copy.ts` (UI strings). Works and archive entries are raw arrays checked at
 compile time with `satisfies ReadonlyArray<typeof XSchema.Encoded>`, then decoded once at startup with
 `Schema.decodeSync`. All UI text is in `UI_COPY.es` / `.ca` / `.en`, typed by the `UiCopy` interface — add
 a key there and TypeScript forces every translation. Localized content fields are `{ es, ca, en }`
 objects (`LocalizedTextSchema`) indexed with `store.locale()`. The Catalan texts were drafted without a
 native speaker: have them proofread. Components must not contain hard-coded user-facing strings.
 
-**SEO** lives in `src/domain/seo.ts` (pure, shared): `SiteLayout`'s `useHead` adds `robots`
+**SEO** lives in `src/shared/seo.ts` (pure, shared): `SiteLayout`'s `useHead` adds `robots`
 (`max-image-preview:large`), Open Graph incl. `og:image` (`public/images/og-image.jpg`, 1200×630) and
 X/Twitter card tags with absolute URLs, and a JSON-LD graph (`structuredData`: WebSite, ProfilePage,
 Person with Instagram `sameAs`, one CreativeWork/VisualArtwork per work) as a `<script
@@ -91,7 +92,7 @@ The middleware answers `/robots.txt` and `/sitemap.xml` (all language pages with
 alternates) itself, built from the request origin like the canonical links. Images in
 `public/images/` are recompressed progressive JPEGs (quality 80); keep new ones similarly small.
 
-**Preferences are cookies** (`lao_locale`, `lao_theme`; `src/domain/preferences.ts`). The language is
+**Preferences are cookies** (`lao_locale`, `lao_theme`; `src/shared/preferences.ts`). The language is
 the URL's; `lao_locale` only remembers an explicit switch (for the `/` redirect and the 404 page's
 language). `PreferencesLive` is `PreferencesServerLive` or `PreferencesBrowserLive`, picked by `isServer`
 (a build-time constant per Vite environment). `PreferencesService.initial` reads the URL path, then the request cookies/`Accept-Language`, on
@@ -104,7 +105,7 @@ and `InquiryLive` (contact form client); `server/runtime.ts` builds the Worker's
 (`InquiryMailer`, `InquiryRateLimiter` in `server/inquiry-services.ts`, made from the Cloudflare bindings once
 per isolate). Services use Effect 4's `Context.Service<Self, Api>()('id')` + `Layer`, are called via
 `Service.use(...)`, and multi-step operations are `Effect.fn('name')(function* …)`. Errors are
-`Data.TaggedError`s in `domain/errors.ts`. The contact form turns every typed error into a UI status inside
+`Data.TaggedError`s in `shared/errors.ts`. The contact form turns every typed error into a UI status inside
 Effect (`Effect.match` + `Match.valueTags`, exhaustive), so a failed `Exit` there is only an interruption
 (unmount → `AbortSignal`) or a defect. Logging goes through `Effect.log*`, time through `DateTime.now`.
 Unit tests (`tests/unit`, Vitest) swap the live layers for test layers (`Layer.succeed`); `server-only`
@@ -124,8 +125,8 @@ Nothing is stored. Bindings come from
 `await import('cloudflare:workers')` / `'cloudflare:email'` (externalized in `vite.config.ts`); outside
 workerd they are missing and the function returns `{ ok: false, error: 'unavailable' }`. The result is an
 `InquiryResultSchema` union the Worker encodes (`receivedAt` is a `DateTime.Utc`, ISO string on the
-wire) and the client decodes, never trusts. `src/domain/schemas.ts` must stay free
-of DOM/Node imports since both sides use it.
+wire) and the client decodes, never trusts. `src/shared/` (and `src/content/`) must stay free
+of DOM/Node/Solid imports since browser, SSR and Worker all use it.
 
 **Cloudflare (`alchemy.run.ts`).** `Cloudflare.Website.Vite` builds both Vite environments and deploys a
 Worker with static assets; with no `main`, the Worker entry is Solid's SSR handler (the `ssr`

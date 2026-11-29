@@ -2,7 +2,7 @@
 
 import { getRequestEvent } from '@solidjs/web';
 
-import type { InquiryResultEncoded } from '../domain/schemas';
+import type { InquiryResultEncoded } from '../shared/schemas';
 import { handleInquiry } from './inquiries';
 import { serverRuntime } from './runtime';
 

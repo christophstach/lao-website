@@ -1,7 +1,7 @@
 import 'server-only';
 import { DateTime, Effect, Schema } from 'effect';
 
-import { InquiryFailure } from '../domain/errors';
+import { InquiryFailure } from '../shared/errors';
 import {
   InquiryRequestSchema,
   InquiryResultSchema,
@@ -9,7 +9,7 @@ import {
   type InquiryRequest,
   type InquiryResult,
   type InquiryResultEncoded,
-} from '../domain/schemas';
+} from '../shared/schemas';
 import { InquiryMailer, InquiryRateLimiter } from './inquiry-services';
 
 const MAX_INPUT_CHARS = 16 * 1024;

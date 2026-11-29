@@ -1,7 +1,7 @@
 import { getRequestEvent, isServer } from '@solidjs/web';
 import { Context, Effect, Layer, Schema } from 'effect';
 
-import { PreferenceStorageError } from '../domain/errors';
+import { PreferenceStorageError } from '../shared/errors';
 import {
   DEFAULT_LOCALE,
   DEFAULT_THEME,
@@ -11,8 +11,8 @@ import {
   localeFromPath,
   parsePreferenceCookies,
   preferenceCookie,
-} from '../domain/preferences';
-import { LocaleSchema, type Locale, type Theme } from '../domain/schemas';
+} from '../shared/preferences';
+import { LocaleSchema, type Locale, type Theme } from '../shared/schemas';
 
 export interface InitialPreferences {
   readonly locale: Locale;

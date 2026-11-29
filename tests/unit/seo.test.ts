@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { PORTFOLIO_WORKS } from '../../src/domain/content';
-import { jsonForScript, robotsTxt, sitemapXml, structuredData } from '../../src/domain/seo';
+import { PORTFOLIO_WORKS } from '../../src/content/works';
+import { jsonForScript, robotsTxt, sitemapXml, structuredData } from '../../src/shared/seo';
 
 const origin = 'https://lao.example.dev';
 

@@ -1,4 +1,4 @@
-import { PORTFOLIO_WORKS } from '../domain/content';
+import { PORTFOLIO_WORKS } from '../content/works';
 import { usePortfolioStore } from '../runtime/state';
 
 const FEATURED_ID = 'study-03';

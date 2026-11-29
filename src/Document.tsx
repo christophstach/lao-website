@@ -1,9 +1,9 @@
 import { HydrationScript, getRequestEvent, isServer } from '@solidjs/web';
 import type { JSX } from '@solidjs/web';
 
-import { THEME_COOKIE } from './domain/preferences';
 import { appRuntime } from './runtime/app-runtime';
 import { PreferencesService } from './services/preferences';
+import { THEME_COOKIE } from './shared/preferences';
 
 /**
  * Runs before first paint: a visitor without a theme cookie gets their system's color

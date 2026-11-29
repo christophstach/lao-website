@@ -1,8 +1,8 @@
 import 'server-only';
 import { DateTime } from 'effect';
 
-import { UI_COPY } from '../domain/content';
-import type { InquiryReceipt, InquiryRequest } from '../domain/schemas';
+import { UI_COPY } from '../content/ui-copy';
+import type { InquiryReceipt, InquiryRequest } from '../shared/schemas';
 
 /**
  * Builds the notification email for an inquiry as a raw RFC 5322 message — what Email Routing's

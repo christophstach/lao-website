@@ -1,12 +1,12 @@
 import { Cause, Effect, Exit, Match } from 'effect';
 import { createMemo, createSignal, For, onSettled, Show } from 'solid-js';
 
-import { CONTACT } from '../domain/content';
-import type { InquiryError } from '../domain/errors';
-import type { InquiryCategory, InquiryField, InquiryReceipt } from '../domain/schemas';
+import { CONTACT } from '../content/works';
 import { appRuntime } from '../runtime/app-runtime';
 import { usePortfolioStore } from '../runtime/state';
 import { InquiryService, isFieldValid } from '../services/inquiry';
+import type { InquiryError } from '../shared/errors';
+import type { InquiryCategory, InquiryField, InquiryReceipt } from '../shared/schemas';
 
 /** Which `errors` message a failed submission shows. */
 type FailureMessage = 'network' | 'timeout' | 'rateLimited' | 'rejected';
