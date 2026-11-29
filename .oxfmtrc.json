@@ -1,8 +1,17 @@
 {
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
   "printWidth": 100,
+  "tabWidth": 2,
+  "useTabs": false,
   "semi": true,
-  "singleQuote": false,
+  "singleQuote": true,
   "trailingComma": "all",
-  "ignorePatterns": ["dist", "node_modules", "package-lock.json"]
+  "sortImports": {
+    "order": "asc"
+  },
+  "ignorePatterns": [
+    "dist/**",
+    "node_modules/**",
+    "public/**"
+  ]
 }

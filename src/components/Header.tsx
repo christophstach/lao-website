@@ -1,128 +1,61 @@
-import { createEffect, createSignal, For, onSettled } from "solid-js";
-import { useLocation } from "@solidjs/router";
-import { profile } from "../content";
-import { locales } from "../i18n/dictionary";
-import { usePreferences } from "../i18n/preferences";
-import { paths } from "../router";
-import "./Header.css";
+import { For } from 'solid-js';
 
-export const Header = () => {
-  const { t, locale, setLocale, theme, toggleTheme } = usePreferences();
-  const location = useLocation();
-  const [open, setOpen] = createSignal(false);
-  const [scrolled, setScrolled] = createSignal(false);
+import type { PortfolioStore } from '../runtime/state';
 
-  const links = () => [
-    { href: String(paths()), label: t().nav.home },
-    { href: String(paths.stage), label: t().nav.stage },
-    { href: String(paths.studio), label: t().nav.studio },
-    { href: String(paths.about), label: t().nav.about },
-    { href: String(paths.contact), label: t().nav.contact },
-  ];
+interface HeaderProps {
+  readonly store: PortfolioStore;
+}
 
-  // Close the mobile menu whenever the route changes.
-  createEffect(
-    () => location.pathname,
-    () => {
-      setOpen(false);
-    },
-    { defer: true },
-  );
-
-  createEffect(
-    () => open(),
-    (isOpen) => {
-      document.documentElement.classList.toggle("is-menu-open", isOpen);
-    },
-  );
-
-  onSettled(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("keydown", onKey);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("keydown", onKey);
-    };
-  });
-
+export function Header(props: HeaderProps) {
   return (
-    <header
-      class={[
-        "site-header",
-        {
-          "is-scrolled": scrolled(),
-          "is-open": open(),
-          "is-over-hero": location.pathname === String(paths()) && !scrolled() && !open(),
-        },
-      ]}
-    >
-      <div class="site-header__inner">
-        <a class="site-header__mark" href={String(paths())} aria-label={profile.nickname}>
-          <span class="site-header__mark-la">La</span>
-          <span class="site-header__mark-o">O</span>
+    <header class="site-header">
+      <div class="container site-header__inner">
+        <a href="#home" class="brand-mark" aria-label="María de la O — Home">
+          <span class="brand-mark__monogram">La O</span>
+          <span class="brand-mark__full">María de la O</span>
         </a>
 
-        <nav class="site-nav" aria-label={t().nav.primary} id="site-nav">
-          <ul class="site-nav__list">
-            <For each={links()}>
-              {(link, i) => (
-                <li class="site-nav__item" style={{ "--i": String(i()) }}>
-                  <a class="site-nav__link" href={link.href}>
-                    <span class="site-nav__index" aria-hidden="true">
-                      0{i() + 1}
-                    </span>
-                    {link.label}
-                  </a>
-                </li>
-              )}
-            </For>
-          </ul>
+        <nav class="header-nav" aria-label="Primary navigation">
+          <For each={props.store.copy().nav}>
+            {(item) => (
+              <a class="header-nav__link" href={`#${item().id}`}>
+                {item().label}
+              </a>
+            )}
+          </For>
         </nav>
 
-        <div class="site-header__tools">
-          <fieldset class="lang-switch">
-            <legend class="visually-hidden">{t().language}</legend>
-            <For each={locales}>
-              {(code, i) => (
-                <>
-                  {i() > 0 ? <span aria-hidden="true">/</span> : null}
-                  <button
-                    type="button"
-                    class={["lang-switch__btn", { "is-active": locale() === code }]}
-                    aria-pressed={locale() === code ? "true" : "false"}
-                    onClick={() => setLocale(code)}
-                  >
-                    {code.toUpperCase()}
-                  </button>
-                </>
-              )}
-            </For>
-          </fieldset>
+        <div class="header-controls">
           <button
             type="button"
-            class="theme-toggle"
-            onClick={toggleTheme}
-            aria-label={theme() === "dark" ? t().theme.toLight : t().theme.toDark}
-            title={theme() === "dark" ? t().theme.toLight : t().theme.toDark}
+            class="control-pill"
+            onClick={props.store.toggleLocale}
+            aria-label="Switch language"
           >
-            <span class="theme-toggle__dot" aria-hidden="true" />
+            {props.store.locale() === 'en' ? 'EN / es' : 'en / ES'}
           </button>
+
           <button
             type="button"
-            class="menu-toggle"
-            aria-expanded={open() ? "true" : "false"}
-            aria-controls="site-nav"
-            onClick={() => setOpen((v) => !v)}
+            class="control-pill"
+            onClick={props.store.toggleTheme}
+            aria-label="Toggle Gallery and Stage theme"
           >
-            {open() ? t().nav.close : t().nav.menu}
+            {props.store.theme() === 'gallery'
+              ? props.store.copy().themeStage
+              : props.store.copy().themeGallery}
+          </button>
+
+          <button
+            type="button"
+            class="control-pill control-pill--solid"
+            onClick={() => props.store.setMenuOpen(true)}
+            aria-expanded={props.store.menuOpen()}
+          >
+            {props.store.copy().menuLabel}
           </button>
         </div>
       </div>
     </header>
   );
-};
+}

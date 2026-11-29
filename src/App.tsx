@@ -1,45 +1,38 @@
-import { Errored, Loading } from "solid-js";
-import { Footer } from "./components/Footer";
-import { Header } from "./components/Header";
-import { PreferencesProvider, usePreferences } from "./i18n/preferences";
-import { Router } from "./router";
+import { AboutSection } from './components/AboutSection';
+import { ContactSection } from './components/ContactSection';
+import { Footer } from './components/Footer';
+import { GallerySection } from './components/GallerySection';
+import { Header } from './components/Header';
+import { Hero } from './components/Hero';
+import { Lightbox } from './components/Lightbox';
+import { MenuOverlay } from './components/MenuOverlay';
+import { MovementSection } from './components/MovementSection';
+import { StudioSection } from './components/StudioSection';
+import { createPortfolioStore } from './runtime/state';
 
-const SkipLink = () => {
-  const { t } = usePreferences();
+export function App() {
+  const store = createPortfolioStore();
+
   return (
-    <a class="skip-link" href="#main">
-      {t().skip}
-    </a>
-  );
-};
+    <>
+      <a class="skip-link" href="#main-content">
+        {store.copy().skipToContent}
+      </a>
 
-export const App = () => (
-  <PreferencesProvider>
-    <Router>
-      {(props) => (
-        <>
-          <SkipLink />
-          <Header />
-          <main id="main" tabindex="-1">
-            <Errored
-              fallback={(err, reset) => (
-                <section class="container section">
-                  <p class="t-label">Something went wrong</p>
-                  <p class="t-small">{String(err())}</p>
-                  <button class="button" type="button" onClick={reset}>
-                    Retry
-                  </button>
-                </section>
-              )}
-            >
-              <Loading fallback={<div class="page-loading" aria-busy="true" />}>
-                {props.children}
-              </Loading>
-            </Errored>
-          </main>
-          <Footer />
-        </>
-      )}
-    </Router>
-  </PreferencesProvider>
-);
+      <Header store={store} />
+      <MenuOverlay store={store} />
+
+      <main id="main-content">
+        <Hero store={store} />
+        <MovementSection store={store} />
+        <StudioSection store={store} />
+        <GallerySection store={store} />
+        <AboutSection store={store} />
+        <ContactSection store={store} />
+      </main>
+
+      <Footer store={store} />
+      <Lightbox store={store} />
+    </>
+  );
+}

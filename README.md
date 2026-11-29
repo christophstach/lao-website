@@ -1,93 +1,42 @@
-# La O — María de la O
+# María de la O (`La O`) — Portfolio Website
 
-Portfolio website for **María de la O — “La O”**: professional ballet and contemporary
-dancer, visual artist, and gallery associate.
-
-Editorial, monochrome, typographic — huge italic Bodoni set against a dark “plate”, with
-`mix-blend-mode: difference` so the name reads as ink on paper and paper on ink. One
-oxblood accent, a nod to the flamenco red of a “de la O” name.
+Editorial portfolio for **María de la O** (known as **La O**) — professional ballet and contemporary dancer, visual artist, and art gallery collaborator.
 
 ## Stack
 
-| Concern       | Tool                                                                                                               |
-| ------------- | ------------------------------------------------------------------------------------------------------------------ |
-| UI            | [Solid 2](https://github.com/solidjs/solid) (`solid-js`, `@solidjs/web`)                                           |
-| Routing       | `@solidjs/router` 2 (config routes, typed `paths`, lazy pages)                                                     |
-| Head / meta   | `@solidjs/meta` 2                                                                                                  |
-| Data & logic  | [Effect 4](https://effect.website) — `Schema` content validation, typed-error contact program with retry + timeout |
-| Build         | Vite 8 + `@solidjs/vite-plugin`                                                                                    |
-| Lint / format | [oxlint](https://oxc.rs/docs/guide/usage/linter) + [oxfmt](https://oxc.rs/docs/guide/usage/formatter)              |
-| Types         | TypeScript (strict, `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`)                                      |
+- **SolidJS 2.0** (`solid-js@^2.0.0`, `@solidjs/web@^2.0.0`) — fine-grained signals, memos, accessor `<For>`, and split `createEffect(source, fn)`.
+- **Effect TS 4.x** (`effect@^4.1.7`) — typed `Schema` models, `Data.TaggedError`, `Context.Tag` services (`PortfolioService`, `PreferencesService`, `InquiryService`), and `ManagedRuntime`.
+- **Oxlint & Oxfmt** — configured via `.oxlintrc.json`, `.oxfmtrc.json`, and `.vscode/settings.json`.
+- **Token-Based CSS Design System** — 3-tier CSS custom properties (`primitives.css` → `semantic.css` → `components.css`) powering **Gallery Daylight** and **Stage Nocturne** themes.
 
-## Scripts
+## Local Development
 
 ```bash
 npm install
-npm run dev           # dev server
-npm run build         # typecheck + production build to dist/
-npm run preview       # serve the build
-npm run lint          # oxlint
-npm run format        # oxfmt (write)
-npm run check         # format check + lint + typecheck
+npm run dev
 ```
 
-## Pages
+## Quality Checks
 
-- `/` — split hero, discipline marquee, statement, recent stage work, studio preview, gallery band
-- `/stage` — filterable repertoire (ballet / contemporary / performance), training, press
-- `/studio` — artworks grid with an accessible `<dialog>` lightbox (arrow keys, deep links `/studio#slug`)
-- `/about` — portrait, statement, biography, gallery role & projects
-- `/contact` — validated form (Effect Schema), direct email / Instagram
-- `*` — 404
+```bash
+npm run check        # typecheck + oxlint + oxfmt --check
+npm run lint:fix     # auto-fix with oxlint
+npm run format       # format with oxfmt
+```
 
-Everything is bilingual **EN / ES** (auto-detected, persisted) with a light/dark theme
-(system default, persisted, no flash on load).
+## Push to GitHub (`lao-website`)
 
-## Design system — tokens
+This archive includes an initialized local Git repository on branch `main`. Create the empty repository `lao-website` on GitHub, then push:
 
-All styling flows from `src/styles/tokens.css`, in three tiers:
+```bash
+unzip lao-website.zip
+cd lao-website
+git remote set-url origin https://github.com/christophstach/lao-website.git
+git push -u origin main
+```
 
-1. **Primitive** `--ref-*` — raw values: palette (`paper`, `stone`, `ink`, `oxblood`, `rosin`),
-   font families, fluid type scale (`--ref-size-2xs … 5xl` via `clamp()`), spacing, radii,
-   durations and dance-inspired easings (`--ref-ease-port-de-bras`, `--ref-ease-releve`).
-2. **Semantic** `--sys-*` — intent: `--sys-color-surface`, `--sys-color-ink`,
-   `--sys-color-accent`, composite type tokens (`--sys-type-display-xl`, `--sys-type-label` …),
-   rhythm (`--sys-space-section`, `--sys-space-gutter`), motion (`--sys-motion-reveal` …).
-   **Theming only remaps this tier** (`[data-theme="dark"]`); reduced motion collapses motion tokens.
-3. **Component** `--cmp-*` — per-component knobs (`--cmp-button-bg`, `--cmp-hero-split`,
-   `--cmp-artwork-*` …) built from semantic tokens.
+*(Swap `christophstach` with your GitHub username or SSH URL `git@github.com:<user>/lao-website.git` if needed.)*
 
-Rule: components consume `--sys-*` / `--cmp-*` only. Override a component locally by
-re-declaring its `--cmp-*` tokens (see `.lightbox .button`).
+## Personalizing Content
 
-`src/styles/base.css` provides the reset and primitives built on tokens: type classes
-(`.t-display-xl`, `.t-label`, `.t-micro` …), `.container`, `.section`, `.stack`,
-`.link-arrow`, `.button`, `.reveal`, `.section-head`.
-
-## Editing content
-
-All copy, credits and works live in **`src/content/data.ts`** and are decoded at startup
-against the Effect schema in `src/content/schema.ts` — a missing translation or malformed
-year fails loudly in development. UI strings are in `src/i18n/dictionary.ts`.
-
-> ⚠️ The CV, venues, works, press quotes, email and Instagram handle are **placeholder copy**
-> written for the initial build. Replace them with María's real details before launch.
-
-### Images
-
-Artworks and the portrait currently render **generative SVG studies** (seeded, deterministic —
-`src/components/Artwork.tsx`) so the site looks complete without photography. To use real
-images, put files in `public/images/` and set `image: "/images/<file>.jpg"` on an artwork in
-`data.ts`; the component switches to a lazy-loaded `<img>` automatically.
-
-## Contact form
-
-Set `VITE_CONTACT_ENDPOINT` (see `.env.example`) to any endpoint that accepts JSON POSTs
-(Formspree, Basin, a serverless function …). The Effect program in `src/services/contact.ts`
-validates, POSTs with exponential-backoff retries on network errors and a 12 s timeout, and
-surfaces typed errors. Without an endpoint it falls back to opening a pre-filled `mailto:`.
-
-## Deploy
-
-Static SPA — deploy `dist/` anywhere. History fallback is preconfigured for Vercel
-(`vercel.json`) and Netlify (`public/_redirects`).
+Edit `src/domain/content.ts` to replace the bracketed slots (`[Gallery Name]`, `[City]`, `[hello@mariadelao.art]`, `[@lao.art]`, and full biography) and drop María de la O's photography into `public/images/`.

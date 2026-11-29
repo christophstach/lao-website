@@ -1,0 +1,23 @@
+/* ==========================================================================
+   Tier 3: Component-Scoped Tokens
+   ========================================================================== */
+
+:root {
+  --nav-height: 4.5rem;
+  --nav-bg: color-mix(in srgb, var(--color-bg) 86%, transparent);
+  --nav-border: var(--color-border);
+
+  --btn-padding-y: var(--space-3);
+  --btn-padding-x: var(--space-6);
+  --btn-radius: var(--radius-none);
+  --btn-border: var(--color-border-strong);
+
+  --card-bg: var(--color-surface);
+  --card-border: var(--color-border);
+  --card-padding: var(--space-6);
+
+  --field-bg: transparent;
+  --field-border: var(--color-border-strong);
+  --field-focus: var(--color-accent);
+  --field-padding-y: var(--space-3);
+}

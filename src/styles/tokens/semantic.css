@@ -1,0 +1,55 @@
+/* ==========================================================================
+   Tier 2: Semantic Design Tokens
+   Maps primitives onto meaningful roles for both themes:
+   - Gallery Daylight ([data-theme="gallery"]): warm museum plaster & obsidian ink
+   - Stage Nocturne   ([data-theme="stage"]):   dark marley floor & warm spotlight
+   ========================================================================== */
+
+:root,
+[data-theme='gallery'] {
+  --color-bg: var(--palette-bone-100);
+  --color-bg-subtle: var(--palette-bone-200);
+  --color-surface: var(--palette-bone-50);
+  --color-surface-hover: var(--palette-bone-200);
+  --color-ink: var(--palette-ink-900);
+  --color-ink-muted: var(--palette-stone-600);
+  --color-ink-subtle: var(--palette-stone-500);
+  --color-accent: var(--palette-terracotta-500);
+  --color-accent-hover: var(--palette-terracotta-600);
+  --color-border: rgba(25, 23, 21, 0.14);
+  --color-border-strong: rgba(25, 23, 21, 0.32);
+  --color-overlay-bg: rgba(25, 23, 21, 0.96);
+  --color-overlay-ink: var(--palette-bone-100);
+  --color-overlay-muted: var(--palette-stone-400);
+  --color-success: var(--palette-sage-500);
+  --color-error: var(--palette-crimson-500);
+  --shadow-plate: 0 24px 60px -28px rgba(17, 16, 15, 0.22);
+}
+
+[data-theme='stage'] {
+  --color-bg: var(--palette-ink-950);
+  --color-bg-subtle: var(--palette-ink-900);
+  --color-surface: var(--palette-ink-800);
+  --color-surface-hover: #332f2b;
+  --color-ink: var(--palette-bone-100);
+  --color-ink-muted: var(--palette-bone-300);
+  --color-ink-subtle: var(--palette-stone-400);
+  --color-accent: var(--palette-terracotta-300);
+  --color-accent-hover: var(--palette-terracotta-400);
+  --color-border: rgba(246, 243, 238, 0.14);
+  --color-border-strong: rgba(246, 243, 238, 0.34);
+  --color-overlay-bg: rgba(12, 11, 10, 0.97);
+  --color-overlay-ink: var(--palette-bone-100);
+  --color-overlay-muted: var(--palette-stone-400);
+  --color-success: #8eb08e;
+  --color-error: #e07b7b;
+  --shadow-plate: 0 28px 68px -26px rgba(0, 0, 0, 0.65);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+  }
+}

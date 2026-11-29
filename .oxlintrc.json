@@ -1,31 +1,32 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "unicorn", "oxc", "import", "jsx-a11y"],
+  "plugins": [
+    "typescript",
+    "unicorn",
+    "import",
+    "jsx-a11y"
+  ],
   "categories": {
     "correctness": "error",
     "suspicious": "warn",
     "perf": "warn"
   },
   "rules": {
-    "no-unused-vars": "error",
-    "eqeqeq": "error",
-    "jsx-a11y/alt-text": "error",
-    "jsx-a11y/anchor-is-valid": "error",
-    "import/no-cycle": "error",
-    "unicorn/no-null": "off",
-    "import/no-unassigned-import": [
+    "typescript/no-explicit-any": "error",
+    "typescript/consistent-type-imports": "warn",
+    "no-console": [
       "warn",
       {
-        "allow": ["**/*.css"]
+        "allow": [
+          "warn",
+          "error"
+        ]
       }
-    ],
-    "no-underscore-dangle": [
-      "warn",
-      {
-        "allow": ["_tag"]
-      }
-    ],
-    "unicorn/consistent-function-scoping": "off"
+    ]
   },
-  "ignorePatterns": ["dist", "node_modules"]
+  "ignorePatterns": [
+    "dist/**",
+    "node_modules/**",
+    "public/**"
+  ]
 }

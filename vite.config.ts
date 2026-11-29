@@ -1,10 +1,11 @@
-import solid from "@solidjs/vite-plugin";
-import { defineConfig } from "vite";
+import { defineConfig } from 'vite';
+import solid from 'vite-plugin-solid';
 
 export default defineConfig({
   plugins: [solid()],
-  build: {
-    target: "es2022",
-    cssMinify: true,
+  resolve: {
+    alias: {
+      '@': '/src',
+    },
   },
 });
