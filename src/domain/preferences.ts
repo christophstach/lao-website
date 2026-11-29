@@ -21,6 +21,20 @@ export const THEME_COLOR: Readonly<Record<Theme, string>> = {
   stage: '#11100f',
 };
 
+/** Every supported language, in display order. */
+export const LOCALES: ReadonlyArray<Locale> = ['en', 'es'];
+
+/** URL path of each language's page: English at the root (also `x-default`), Spanish under `/es`. */
+export const LOCALE_PATH: Readonly<Record<Locale, string>> = { en: '/', es: '/es' };
+
+/** The language a URL path is the page of, or `undefined` for any other path (a 404). */
+export const localeFromPath = (pathname: string): Locale | undefined => {
+  const path = pathname.replace(/\/+$/, '') || '/';
+  if (path === LOCALE_PATH.en) return 'en';
+  if (path === LOCALE_PATH.es) return 'es';
+  return undefined;
+};
+
 export interface StoredPreferences {
   readonly locale: Locale | undefined;
   readonly theme: Theme | undefined;

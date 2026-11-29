@@ -195,6 +195,13 @@ export interface UiCopy {
   };
   readonly lightbox: { readonly prev: string; readonly next: string };
   readonly footer: { readonly tagline: string; readonly top: string };
+  /** The page for any path that is not a language page (HTTP 404). */
+  readonly notFound: {
+    readonly title: string;
+    readonly heading: string;
+    readonly text: string;
+    readonly home: string;
+  };
   readonly nav: ReadonlyArray<{
     readonly index: string;
     readonly id: string;
@@ -290,6 +297,12 @@ export const UI_COPY: Readonly<Record<Locale, UiCopy>> = {
     },
     lightbox: { prev: '← Prev', next: 'Next →' },
     footer: { tagline: 'Ballet · Contemporary Dance · Visual Art · Art Gallery', top: 'Top ↑' },
+    notFound: {
+      title: 'Page not found — María de la O (La O)',
+      heading: 'Page not found',
+      text: 'This page does not exist or has moved.',
+      home: 'Back to the portfolio →',
+    },
     nav: [
       { index: '01', id: 'home', label: 'Home' },
       { index: '02', id: 'movement', label: 'Movement' },
@@ -427,6 +440,12 @@ export const UI_COPY: Readonly<Record<Locale, UiCopy>> = {
     footer: {
       tagline: 'Ballet · Danza Contemporánea · Arte Visual · Galería de Arte',
       top: 'Arriba ↑',
+    },
+    notFound: {
+      title: 'Página no encontrada — María de la O (La O)',
+      heading: 'Página no encontrada',
+      text: 'Esta página no existe o se ha movido.',
+      home: 'Volver al portafolio →',
     },
     nav: [
       { index: '01', id: 'home', label: 'Inicio' },

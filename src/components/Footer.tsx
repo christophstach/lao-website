@@ -8,7 +8,7 @@ export function Footer() {
       <div class="container site-footer__inner">
         <span>© {year} María de la O (La O)</span>
         <span>{store.copy().footer.tagline}</span>
-        <a class="directional-link" href="#home">
+        <a class="directional-link" href={`${store.localePath(store.locale())}#home`}>
           {store.copy().footer.top}
         </a>
       </div>

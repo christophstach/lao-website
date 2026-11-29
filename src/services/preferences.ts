@@ -7,6 +7,7 @@ import {
   LOCALE_COOKIE,
   THEME_COOKIE,
   localeFromAcceptLanguage,
+  localeFromPath,
   parsePreferenceCookies,
   preferenceCookie,
 } from '../domain/preferences';
@@ -21,8 +22,10 @@ export interface InitialPreferences {
 
 export interface PreferencesServiceApi {
   /**
-   * The preferences to render with. Server and client derive them from the same
-   * cookies, so the hydrated app matches the server-rendered HTML.
+   * The preferences to render with. Server and client derive them from the same URL and
+   * cookies, so the hydrated app matches the server-rendered HTML. The language comes from
+   * the URL (`/` English, `/es` Spanish); only off those pages (a 404) from the cookie,
+   * then `Accept-Language`.
    */
   readonly initial: Effect.Effect<InitialPreferences>;
   /** The operating system's color scheme (client only; the default theme on the server). */
@@ -37,10 +40,13 @@ export class PreferencesService extends Context.Service<
 >()('lao/PreferencesService') {}
 
 const serverInitial = Effect.sync((): InitialPreferences => {
-  const headers = getRequestEvent()?.request.headers;
+  const request = getRequestEvent()?.request;
+  const headers = request?.headers;
   const stored = parsePreferenceCookies(headers?.get('cookie'));
+  const pathLocale = request ? localeFromPath(new URL(request.url).pathname) : undefined;
   return {
-    locale: stored.locale ?? localeFromAcceptLanguage(headers?.get('accept-language')),
+    locale:
+      pathLocale ?? stored.locale ?? localeFromAcceptLanguage(headers?.get('accept-language')),
     theme: stored.theme ?? DEFAULT_THEME,
     themeChosen: stored.theme !== undefined,
   };
@@ -48,10 +54,11 @@ const serverInitial = Effect.sync((): InitialPreferences => {
 
 const clientInitial = Effect.sync((): InitialPreferences => {
   const stored = parsePreferenceCookies(document.cookie);
-  // Without a cookie the server chose the language from Accept-Language and put it on <html lang>.
+  // Off a language page (404) without a cookie, the server chose the language from
+  // Accept-Language and put it on <html lang>.
   const rendered = document.documentElement.lang;
   return {
-    locale: stored.locale ?? (rendered === 'es' ? 'es' : 'en'),
+    locale: localeFromPath(location.pathname) ?? stored.locale ?? (rendered === 'es' ? 'es' : 'en'),
     theme: stored.theme ?? DEFAULT_THEME,
     themeChosen: stored.theme !== undefined,
   };

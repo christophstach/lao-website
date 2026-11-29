@@ -17,7 +17,7 @@ npm run dev:cf           # full stack via `alchemy dev`: SSR + server functions 
 npm run build
 npm run check            # typecheck (3 projects) + oxlint + oxfmt --check — what CI runs first
 npm run test:a11y        # Playwright + axe against `alchemy dev` on :1337 (reuses a running one locally)
-npm run test:a11y -- -g "stage theme, es"      # single test / describe block by title
+npm run test:a11y -- -g "stage theme, es"      # single test / describe block by title (also "language URLs")
 npm run test:a11y -- --project=desktop         # one viewport (projects: desktop, mobile)
 npm run plan | deploy | destroy                # Alchemy; needs `npx alchemy profile edit --add Cloudflare` once
 ```
@@ -48,22 +48,36 @@ headers on every Worker response; any inline `<script>` must carry that nonce (s
 Pages are server-rendered by the Worker and hydrated. Code that touches `window`/`document` must run in
 effects, `onSettled` or event handlers, or branch on `isServer` — never at module or component top level.
 
-**Single store, no router.** `App.tsx` creates one store (`runtime/state.ts`, `createPortfolioStore`)
+**Router: one URL per language.** `App.tsx` renders the `@solidjs/router` instance from `src/router.ts`
+(`createRouter`, config objects, no `<Route>`/`<A>`): `/` (English, also `x-default`) and `/es` (Spanish)
+are one route (`/:locale?` with `matchFilters`), so switching language keeps the page mounted; every other
+path is `pages/NotFoundPage.tsx` (`httpStatus(404)`, `noindex`). The server render reads the request URL by
+itself. `explicitLinks: true`: only anchors with a `link` attribute are client-side navigations (the
+language switch, the 404 home link; typed in `src/types/router-links.d.ts`). In-page anchors
+(`${localePath(locale)}#movement`, …) stay native so they also move focus (the skip link) — don't add
+`link` to them. `src/server/middleware.ts` redirects `/es/` → `/es`, and `/` → `/es` when the
+`lao_locale` cookie or (without one) `Accept-Language` says Spanish; `/` is sent with `Vary: Cookie,
+Accept-Language`. Crawlers send neither, so `/` stays the indexable English page.
+
+**Single store.** The router's root layout `components/SiteLayout.tsx` creates one store
+(`runtime/state.ts`, `createPortfolioStore` — it uses `useLocation()`, so it must live inside the router)
 and provides it with `<PortfolioContext value={store}>`; components read it with `usePortfolioStore()`
-(default-less context: outside the provider it throws). It holds locale, theme, discipline filter, menu
-and lightbox state, and the derived `copy()` (current-locale UI strings) and `filteredWorks()`.
-Navigation is in-page anchors (`#movement`, `#contact`, …).
+(default-less context: outside the provider it throws). It holds the locale (derived from the URL path:
+`localeFromPath`, falling back to the preference only on the 404 page), theme, discipline filter, menu and
+lightbox state, and the derived `copy()` (current-locale UI strings) and `filteredWorks()`. `SiteLayout`
+also sets the head tags with `useHead`: title, description, canonical, `hreflang` alternates, Open Graph.
 
 **Content and i18n live in `src/domain/content.ts`.** Works and archive entries are raw arrays checked at
 compile time with `satisfies ReadonlyArray<typeof XSchema.Encoded>`, then decoded once at startup with
 `Schema.decodeSync`. All UI text is in `UI_COPY.en` / `UI_COPY.es`, typed by the `UiCopy` interface — add
 a key there and TypeScript forces both translations. Bilingual content fields are `{ en, es }` objects
-indexed with `props.store.locale()`. Components must not contain hard-coded user-facing strings.
+indexed with `store.locale()`. Components must not contain hard-coded user-facing strings.
 
-**Preferences are cookies** (`lao_locale`, `lao_theme`; `src/domain/preferences.ts`), so the server renders
-the visitor's language and theme and hydration matches: `PreferencesService.initial` reads the request
-cookies/`Accept-Language` on the server and `document.cookie` (+ `<html lang>`) on the client. Cookies are
-written only on an explicit toggle; without a theme cookie the client switches to the system theme in
+**Preferences are cookies** (`lao_locale`, `lao_theme`; `src/domain/preferences.ts`). The language is
+the URL's; `lao_locale` only remembers an explicit switch (for the `/` redirect and the 404 page's
+language). `PreferencesService.initial` reads the URL path, then the request cookies/`Accept-Language`, on
+the server and `location`/`document.cookie` (+ `<html lang>`) on the client, so hydration matches. Cookies
+are written only on an explicit choice; without a theme cookie the client switches to the system theme in
 `onSettled`, and the inline script in `Document.tsx` (which hard-codes the cookie name) paints it first.
 
 **Effect services.** `runtime/app-runtime.ts` builds a `ManagedRuntime` from `PreferencesLive` and

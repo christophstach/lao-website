@@ -1,0 +1,86 @@
+import { useHead } from '@solidjs/web';
+import type { HeadTag, JSX } from '@solidjs/web';
+
+import { UI_COPY } from '../domain/content';
+import { LOCALES, THEME_COLOR } from '../domain/preferences';
+import type { Locale } from '../domain/schemas';
+import { PortfolioContext, createPortfolioStore } from '../runtime/state';
+import { Footer } from './Footer';
+import { Header } from './Header';
+import { Lightbox } from './Lightbox';
+import { MenuOverlay } from './MenuOverlay';
+
+interface SiteLayoutProps {
+  readonly children?: JSX.Element;
+}
+
+/**
+ * The router's root layout: always mounted, renders the matched page as `children`. Creates
+ * the store here, inside the router, because the language comes from the URL.
+ */
+export function SiteLayout(props: SiteLayoutProps) {
+  const store = createPortfolioStore();
+
+  // Head tags in the page's language and theme: server-rendered, updated on navigation.
+  useHead((): HeadTag[] => {
+    const copy = store.copy();
+    const themeColor: HeadTag = {
+      tag: 'meta',
+      props: { name: 'theme-color', content: THEME_COLOR[store.theme()] },
+    };
+    if (store.isNotFound()) {
+      return [
+        { tag: 'title', props: { children: copy.notFound.title } },
+        { tag: 'meta', props: { name: 'robots', content: 'noindex' } },
+        themeColor,
+      ];
+    }
+    const url = (locale: Locale) => store.origin + store.localePath(locale);
+    const alternates = LOCALES.map((locale): HeadTag => ({
+      tag: 'link',
+      props: { rel: 'alternate', hreflang: locale, href: url(locale) },
+      key: `hreflang:${locale}`,
+    }));
+    return [
+      { tag: 'title', props: { children: copy.meta.title } },
+      { tag: 'meta', props: { name: 'description', content: copy.meta.description } },
+      { tag: 'link', props: { rel: 'canonical', href: url(store.locale()) } },
+      ...alternates,
+      {
+        tag: 'link',
+        props: { rel: 'alternate', hreflang: 'x-default', href: url('en') },
+        key: 'hreflang:x-default',
+      },
+      { tag: 'meta', props: { property: 'og:url', content: url(store.locale()) } },
+      { tag: 'meta', props: { property: 'og:title', content: copy.meta.ogTitle } },
+      { tag: 'meta', props: { property: 'og:description', content: copy.meta.ogDescription } },
+      { tag: 'meta', props: { property: 'og:locale', content: copy.meta.ogLocale } },
+      {
+        tag: 'meta',
+        props: {
+          property: 'og:locale:alternate',
+          content: UI_COPY[store.alternateLocale()].meta.ogLocale,
+        },
+      },
+      themeColor,
+    ];
+  });
+
+  return (
+    <PortfolioContext value={store}>
+      <a class="skip-link" href="#main-content">
+        {store.copy().skipToContent}
+      </a>
+
+      <Header />
+      <MenuOverlay />
+
+      <main id="main-content" tabindex="-1">
+        {props.children}
+      </main>
+
+      <Footer />
+      <Lightbox />
+    </PortfolioContext>
+  );
+}

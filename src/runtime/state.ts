@@ -1,3 +1,5 @@
+import { useLocation } from '@solidjs/router';
+import { getRequestEvent, isServer } from '@solidjs/web';
 import { Effect } from 'effect';
 import {
   createContext,
@@ -10,15 +12,28 @@ import {
 
 import { PORTFOLIO_WORKS, UI_COPY } from '../domain/content';
 import type { PreferenceStorageError } from '../domain/errors';
+import { LOCALE_PATH, localeFromPath } from '../domain/preferences';
 import type { Discipline, Locale, Theme, WorkItem } from '../domain/schemas';
 import { PreferencesService } from '../services/preferences';
 import { appRuntime } from './app-runtime';
 
-export function createPortfolioStore() {
-  // Same values on the server and in the hydrating client (both read the preference cookies).
-  const initial = appRuntime.runSync(PreferencesService.use((prefs) => prefs.initial));
+/** Origin of the page (`https://…`), for the absolute URLs in canonical and hreflang links. */
+const pageOrigin = () => {
+  if (!isServer) return location.origin;
+  const url = getRequestEvent()?.request.url;
+  return url === undefined ? '' : new URL(url).origin;
+};
 
-  const [locale, setLocale] = createSignal<Locale>(initial.locale);
+/** Must be created inside the router: the language is the current URL's (`/` or `/es`). */
+export function createPortfolioStore() {
+  // Same values on the server and in the hydrating client (both read the URL and cookies).
+  const initial = appRuntime.runSync(PreferencesService.use((prefs) => prefs.initial));
+  const routerLocation = useLocation();
+
+  /** The language page the URL is, or undefined off them (the 404 page). */
+  const pageLocale = createMemo(() => localeFromPath(routerLocation.pathname));
+  const locale = createMemo<Locale>(() => pageLocale() ?? initial.locale);
+  const alternateLocale = createMemo<Locale>(() => (locale() === 'en' ? 'es' : 'en'));
   const [theme, setTheme] = createSignal<Theme>(initial.theme);
   const [discipline, setDiscipline] = createSignal<Discipline>('all');
   const [menuOpen, setMenuOpen] = createSignal(false);
@@ -72,11 +87,17 @@ export function createPortfolioStore() {
 
   return {
     locale,
-    toggleLocale: () => {
-      const next: Locale = locale() === 'en' ? 'es' : 'en';
-      setLocale(next);
-      save(PreferencesService.use((prefs) => prefs.saveLocale(next)));
-    },
+    alternateLocale,
+    isNotFound: () => pageLocale() === undefined,
+    origin: pageOrigin(),
+    /** URL path of a language's page; in-page anchors are `${localePath(locale())}#id`. */
+    localePath: (target: Locale) => LOCALE_PATH[target],
+    /**
+     * Remembers an explicit language choice (the switch links), so the server sends a
+     * returning visitor of `/` to the page in that language.
+     */
+    rememberLocale: (target: Locale) =>
+      save(PreferencesService.use((prefs) => prefs.saveLocale(target))),
     theme,
     toggleTheme: () => {
       const next: Theme = theme() === 'gallery' ? 'stage' : 'gallery';

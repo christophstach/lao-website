@@ -71,7 +71,8 @@ Two layers, both run automatically on every push and pull request
   [axe-core](https://github.com/dequelabs/axe-core) against WCAG 2.0–2.2 A/AA plus best
   practices. It covers both themes × both languages × desktop and mobile, and each interactive
   state: the open menu, the artwork viewer, the contact form showing errors, and after sending.
-  A keyboard test checks the skip link and that focus stays in the menu until Escape.
+  A keyboard test checks the skip link and that focus stays in the menu until Escape; the
+  language-URL tests cover the switch between `/` and `/es`, the redirects and the 404 page.
 
 First run on a new machine: `npx playwright install chromium`. To reuse an existing Chromium,
 set `PW_CHROMIUM_PATH` to its executable.
@@ -80,12 +81,15 @@ set `PW_CHROMIUM_PATH` to its executable.
 
 ```
 src/
-  App.tsx      the app (start mode entry); Document.tsx: <html>, head, fonts, theme script
+  App.tsx      the app (start mode entry): the router; Document.tsx: <html>, head, fonts, theme script
+  router.ts    @solidjs/router: / (English), /es (Spanish), everything else 404
+  pages/       PortfolioPage (the one-page site), NotFoundPage
   domain/      schemas.ts (Effect Schema, shared by client and server), content.ts, preferences.ts
   services/    preferences.ts (locale/theme cookies), inquiry.ts (contact form client)
-  server/      submit-inquiry.ts ("use server") → inquiries.ts (validation, rate limit, D1)
+  server/      submit-inquiry.ts ("use server") → inquiries.ts (validation, rate limit, D1);
+               middleware.ts (CSP nonce, security headers, language redirects)
   runtime/     Effect runtime + Solid store
-  components/  page sections, menu and lightbox (<dialog>-based)
+  components/  SiteLayout (router root: store, head tags), page sections, menu and lightbox
   styles/      tokens/ (primitives → semantic → components), reset.css, layout.css
 migrations/    D1 SQL migrations (applied automatically on deploy)
 alchemy.run.ts Cloudflare infrastructure (Alchemy stack)

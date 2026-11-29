@@ -1,6 +1,7 @@
 import { createEffect, For } from 'solid-js';
 
 import { usePortfolioStore } from '../runtime/state';
+import { LanguageSwitch } from './LanguageSwitch';
 
 /** Full-screen menu built on <dialog>: native focus trap, Escape to close, inert page. */
 export function MenuOverlay() {
@@ -37,7 +38,11 @@ export function MenuOverlay() {
           <For each={store.copy().nav}>
             {(item) => (
               <li class="menu-overlay__item">
-                <a class="menu-overlay__link" href={`#${item.id}`} onClick={close}>
+                <a
+                  class="menu-overlay__link"
+                  href={`${store.localePath(store.locale())}#${item.id}`}
+                  onClick={close}
+                >
                   <span class="menu-overlay__index">{item.index}</span>
                   <span>{item.label}</span>
                 </a>
@@ -49,16 +54,7 @@ export function MenuOverlay() {
 
       <div class="menu-overlay__footer">
         <span>{store.copy().footer.tagline}</span>
-        <button
-          type="button"
-          class="control-pill control-pill--inverse"
-          onClick={() => store.toggleLocale()}
-        >
-          <span class={{ 'is-active': store.locale() === 'en' }}>EN</span>
-          <span aria-hidden="true">/</span>
-          <span class={{ 'is-active': store.locale() === 'es' }}>ES</span>
-          <span class="visually-hidden"> — {store.copy().a11y.switchLanguage}</span>
-        </button>
+        <LanguageSwitch variant="control-pill--inverse" />
       </div>
     </dialog>
   );
