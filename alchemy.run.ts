@@ -25,26 +25,34 @@ import { localState } from 'alchemy/State';
 import * as Effect from 'effect/Effect';
 import * as Layer from 'effect/Layer';
 
-export const Inquiries = Cloudflare.D1.Database('Inquiries', {
-  migrations: './migrations',
-});
-
-/** Name of the production stage; every other stage gets its own suffixed Worker. */
+/** Name of the production stage; every other stage gets its own suffixed resources. */
 const PRODUCTION_STAGE = 'prod';
 
 /**
- * Worker name per stage: `lao` in production (https://lao.<subdomain>.workers.dev),
- * `lao-<stage>` otherwise, so stages never collide. Worker names become DNS labels on
- * workers.dev: lowercase letters, digits and dashes, at most 63 characters.
+ * `''` for production, `-<stage>` otherwise. Cloudflare names here become DNS labels or
+ * resource names, so the stage is reduced to lowercase letters, digits and dashes.
  */
-export const workerName = (stage: string) => {
-  if (stage === PRODUCTION_STAGE) return 'lao';
-  const suffix = stage
+const stageSuffix = (stage: string) => {
+  if (stage === PRODUCTION_STAGE) return '';
+  const clean = stage
     .toLowerCase()
     .replaceAll(/[^a-z0-9-]+/g, '-')
     .replaceAll(/^-+|-+$/g, '');
-  return `lao-${suffix || 'stage'}`.slice(0, 63).replace(/-+$/, '');
+  return `-${clean || 'stage'}`.slice(0, 40).replace(/-+$/, '');
 };
+
+/** Worker name: `lao` in production (https://lao.<subdomain>.workers.dev), `lao-<stage>` otherwise. */
+export const workerName = (stage: string) => `lao${stageSuffix(stage)}`;
+
+/** D1 database name: `lao-inquiries` in production, `lao-<stage>-inquiries` otherwise. */
+export const databaseName = (stage: string) => `lao${stageSuffix(stage)}-inquiries`;
+
+export const Inquiries = Effect.flatMap(Alchemy.Stage, (stage) =>
+  Cloudflare.D1.Database('Inquiries', {
+    name: databaseName(stage),
+    migrations: './migrations',
+  }),
+);
 
 export const Website = Cloudflare.Website.Vite(
   'Website',
