@@ -1,4 +1,4 @@
-import { usePortfolioStore } from '../runtime/state';
+import { usePortfolioStore } from '../store/portfolio-store';
 
 export function Footer() {
   const store = usePortfolioStore();

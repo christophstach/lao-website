@@ -88,14 +88,15 @@ src/
   pages/       PortfolioPage (the one-page site), NotFoundPage
   shared/      pure code used by browser, SSR and Worker: schemas.ts (Effect Schema), errors.ts,
                preferences.ts (locales, cookies), seo.ts
-  content/     works.ts (contact, works, archive), ui-copy.ts (all UI text in es/ca/en)
-  services/    preferences.ts (locale/theme cookies), inquiry.ts (contact form client)
+  content/     works.ts (contact, works, archive), ui-copy.ts + i18n/{es,ca,en}.ts (all UI text, one file per language)
+  services/    preferences.ts (locale/theme cookies), inquiry-client.ts (contact form client)
   server/      submit-inquiry.ts ("use server") → inquiries.ts (validation, rate limit, email),
                inquiry-mail.ts (the MIME message);
                middleware.ts (CSP nonce, security headers, language redirects)
-  runtime/     Effect runtime + Solid store
+  runtime/     Effect runtime (app-runtime.ts)
+  store/       portfolio-store.ts (the Solid store: locale, theme, filters, menu, lightbox)
   components/  SiteLayout (router root: store, head tags), page sections, menu and lightbox
-  styles/      tokens/ (primitives → semantic → components), reset.css, layout.css
+  styles/      tokens/ (primitives → semantic → components), reset.css, components/ (one CSS file per component)
 alchemy.run.ts Cloudflare infrastructure (Alchemy stack)
 ```
 
@@ -178,7 +179,7 @@ answers "unavailable" — set them once the domain exists. To change the inbox, 
 
 ## Personalizing content
 
-Edit `src/content/works.ts` (UI text: `src/content/ui-copy.ts`): replace the placeholders (`[Gallery Name]`, `[Venue]`, `[City]`,
+Edit `src/content/works.ts` (UI text: `src/content/i18n/es.ts`, `ca.ts`, `en.ts`): replace the placeholders (`[Gallery Name]`, `[Venue]`, `[City]`,
 the bracketed biography note, and `CONTACT.email` / `CONTACT.instagram`) and drop María's
 photography into `public/images/`. Content is validated with Effect `Schema` at startup, so a
 missing translation or malformed entry fails loudly in development.

@@ -1,6 +1,6 @@
 import { createEffect, For } from 'solid-js';
 
-import { usePortfolioStore } from '../runtime/state';
+import { usePortfolioStore } from '../store/portfolio-store';
 import { LanguageSwitch } from './LanguageSwitch';
 
 /** Full-screen menu built on <dialog>: native focus trap, Escape to close, inert page. */

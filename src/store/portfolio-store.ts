@@ -12,11 +12,11 @@ import {
 
 import { UI_COPY } from '../content/ui-copy';
 import { PORTFOLIO_WORKS } from '../content/works';
+import { appRuntime } from '../runtime/app-runtime';
 import { PreferencesService } from '../services/preferences';
 import type { PreferenceStorageError } from '../shared/errors';
 import { LOCALE_PATH, localeFromPath } from '../shared/preferences';
 import type { Discipline, Locale, Theme, WorkItem } from '../shared/schemas';
-import { appRuntime } from './app-runtime';
 
 /** Origin of the page (`https://…`), for the absolute URLs in canonical and hreflang links. */
 const pageOrigin = () => {

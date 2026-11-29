@@ -1,6 +1,6 @@
 import { httpStatus } from '@solidjs/web';
 
-import { usePortfolioStore } from '../runtime/state';
+import { usePortfolioStore } from '../store/portfolio-store';
 
 /** Any path that is not a language page. Answers with HTTP 404 (and `noindex`, see SiteLayout). */
 export function NotFoundPage() {

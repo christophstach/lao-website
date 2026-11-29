@@ -1,7 +1,7 @@
 import { Effect, Exit } from 'effect';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { InquiryLive, InquiryService, isFieldValid } from '../../src/services/inquiry';
+import { InquiryLive, InquiryService, isFieldValid } from '../../src/services/inquiry-client';
 
 /** The server function, replaced per test: the service only sees its (untrusted) answer. */
 const submitInquiry = vi.hoisted(() => vi.fn<(input: unknown) => Promise<unknown>>());

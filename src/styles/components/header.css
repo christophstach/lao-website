@@ -1,0 +1,196 @@
+/* Header */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  height: var(--nav-height);
+  display: flex;
+  align-items: center;
+  background: var(--nav-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--nav-border);
+}
+
+.site-header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  white-space: nowrap;
+}
+
+.brand-mark__monogram {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.brand-mark__full {
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-editorial);
+  text-transform: uppercase;
+  color: var(--color-ink-subtle);
+}
+
+.header-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+.header-nav__link {
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+  transition: color var(--duration-fast) var(--ease-allegro);
+}
+
+.header-nav__link:hover {
+  color: var(--color-ink);
+}
+
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.control-pill {
+  background: transparent;
+  border: 1px solid var(--color-border);
+  padding: var(--space-1) var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  cursor: pointer;
+  transition:
+    border-color var(--duration-fast) var(--ease-allegro),
+    color var(--duration-fast) var(--ease-allegro),
+    background-color var(--duration-fast) var(--ease-allegro);
+}
+
+.control-pill:hover {
+  border-color: var(--color-ink);
+}
+
+/* Theme toggle: icon-only pill (label via aria-label). Shows the theme you switch to. */
+.theme-toggle {
+  padding-inline: var(--space-2);
+}
+
+.theme-icon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+[data-theme='stage'] .theme-icon--moon,
+:root:not([data-theme='stage']) .theme-icon--sun {
+  display: none;
+}
+
+/* Language links: three small links in one pill; the current language is underlined. */
+.language-switch {
+  cursor: default;
+  padding-block: 0;
+  gap: 0.1em;
+  margin: 0;
+  list-style: none;
+}
+
+.language-switch__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1em;
+}
+
+/* Separator between the links; not read out. */
+.language-switch__item + .language-switch__item::before {
+  content: '/' / '';
+}
+
+.language-switch__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* WCAG 2.2 target size: at least 24 × 24 px per link. */
+  min-width: 24px;
+  min-height: 24px;
+  padding-inline: 0.2em;
+  color: var(--color-ink-subtle);
+}
+
+.language-switch__link:hover,
+.language-switch__link[aria-current='page'] {
+  color: inherit;
+}
+
+.language-switch__link[aria-current='page'] {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.control-pill--inverse .language-switch__link:not([aria-current='page']) {
+  color: var(--color-overlay-muted);
+}
+
+.control-pill--inverse .language-switch__link:hover {
+  color: inherit;
+}
+
+.control-pill--inverse {
+  border-color: var(--pill-inverse-border);
+  color: var(--pill-inverse-ink);
+}
+
+.control-pill--inverse:hover {
+  border-color: var(--pill-inverse-hover);
+}
+
+.control-pill--solid {
+  background: var(--color-ink);
+  color: var(--color-bg);
+  border-color: var(--color-ink);
+}
+
+.control-pill--solid:hover {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+@media (max-width: 900px) {
+  .header-nav {
+    display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .brand-mark__full {
+    display: none;
+  }
+
+  .header-controls {
+    gap: var(--space-2);
+  }
+
+  .site-header__inner {
+    gap: var(--space-3);
+  }
+}

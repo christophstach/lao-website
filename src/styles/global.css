@@ -2,4 +2,16 @@
 @import './tokens/semantic.css';
 @import './tokens/components.css';
 @import './reset.css';
-@import './layout.css';
+@import './components/skip-link.css';
+@import './components/header.css';
+@import './components/menu.css';
+@import './components/hero.css';
+@import './components/not-found.css';
+@import './components/section.css';
+@import './components/filters.css';
+@import './components/works.css';
+@import './components/gallery.css';
+@import './components/about.css';
+@import './components/contact.css';
+@import './components/lightbox.css';
+@import './components/footer.css';

@@ -1,7 +1,7 @@
 import { For } from 'solid-js';
 
 import { PORTFOLIO_WORKS } from '../content/works';
-import { usePortfolioStore } from '../runtime/state';
+import { usePortfolioStore } from '../store/portfolio-store';
 
 const heroAlt = PORTFOLIO_WORKS.find((w) => w.image === '/images/hero-movement.jpg')?.alt;
 

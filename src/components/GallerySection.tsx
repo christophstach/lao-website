@@ -1,7 +1,7 @@
 import { For } from 'solid-js';
 
 import { GALLERY_ARCHIVE, PORTFOLIO_WORKS } from '../content/works';
-import { usePortfolioStore } from '../runtime/state';
+import { usePortfolioStore } from '../store/portfolio-store';
 
 const galleryAlt = PORTFOLIO_WORKS.find((w) => w.image === '/images/gallery-space.jpg')?.alt;
 

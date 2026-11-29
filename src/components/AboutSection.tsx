@@ -1,6 +1,6 @@
 import { For } from 'solid-js';
 
-import { usePortfolioStore } from '../runtime/state';
+import { usePortfolioStore } from '../store/portfolio-store';
 
 export function AboutSection() {
   const store = usePortfolioStore();

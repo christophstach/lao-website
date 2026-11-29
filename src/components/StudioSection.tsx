@@ -1,5 +1,5 @@
 import { PORTFOLIO_WORKS } from '../content/works';
-import { usePortfolioStore } from '../runtime/state';
+import { usePortfolioStore } from '../store/portfolio-store';
 
 const FEATURED_ID = 'study-03';
 const featured = PORTFOLIO_WORKS.find((w) => w.id === FEATURED_ID);

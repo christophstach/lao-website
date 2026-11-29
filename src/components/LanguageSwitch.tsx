@@ -1,8 +1,8 @@
 import { For } from 'solid-js';
 
 import { LANGUAGE_NAMES } from '../content/ui-copy';
-import { usePortfolioStore } from '../runtime/state';
 import { LOCALES } from '../shared/preferences';
+import { usePortfolioStore } from '../store/portfolio-store';
 
 interface LanguageSwitchProps {
   /** Extra pill modifier, e.g. `control-pill--inverse` inside the menu. */

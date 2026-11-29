@@ -1,6 +1,6 @@
 import { createEffect, createMemo, Show } from 'solid-js';
 
-import { usePortfolioStore } from '../runtime/state';
+import { usePortfolioStore } from '../store/portfolio-store';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 

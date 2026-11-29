@@ -1,0 +1,10 @@
+/* 404 page */
+.not-found {
+  min-height: 60vh;
+}
+
+.not-found .container {
+  display: grid;
+  gap: var(--space-6);
+  justify-items: start;
+}

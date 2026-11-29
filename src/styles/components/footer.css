@@ -1,0 +1,14 @@
+/* Footer */
+.site-footer {
+  padding-block: var(--space-10);
+  font-size: var(--text-xs);
+  color: var(--color-ink-subtle);
+}
+
+.site-footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+}

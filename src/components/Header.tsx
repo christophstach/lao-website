@@ -1,6 +1,6 @@
 import { For } from 'solid-js';
 
-import { usePortfolioStore } from '../runtime/state';
+import { usePortfolioStore } from '../store/portfolio-store';
 import { LanguageSwitch } from './LanguageSwitch';
 
 export function Header() {

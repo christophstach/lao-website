@@ -17,7 +17,7 @@ npm run dev:cf           # full stack via `alchemy dev`: SSR + server functions 
 npm run build
 npm run check            # typecheck (3 projects) + oxlint + oxfmt --check — what CI runs first
 npm test                 # Vitest unit tests (tests/unit): server inquiry flow + client service, via test layers
-npm run test:a11y        # Playwright + axe against `alchemy dev` on :1337 (reuses a running one locally)
+npm run test:a11y        # Playwright + axe (tests/e2e) against `alchemy dev` on :1337 (reuses a running one locally)
 npm run test:a11y -- -g "stage theme, es"      # single test / describe block by title (also "language URLs")
 npm run test:a11y -- --project=desktop         # one viewport (projects: desktop, mobile)
 npm run plan | deploy | destroy                # Alchemy; needs `npx alchemy profile edit --add Cloudflare` once
@@ -68,7 +68,7 @@ Crawlers and link previews send no language, so `/` stays the indexable Spanish 
 TypeScript and the content decoder demand every translation.
 
 **Single store.** The router's root layout `components/SiteLayout.tsx` creates one store
-(`runtime/state.ts`, `createPortfolioStore` — it uses `useLocation()`, so it must live inside the router)
+(`store/portfolio-store.ts`, `createPortfolioStore` — it uses `useLocation()`, so it must live inside the router)
 and provides it with `<PortfolioContext value={store}>`; components read it with `usePortfolioStore()`
 (default-less context: outside the provider it throws). It holds the locale (derived from the URL path:
 `localeFromPath`, falling back to the preference only on the 404 page), theme, discipline filter, menu and
@@ -76,7 +76,8 @@ lightbox state, and the derived `copy()` (current-locale UI strings) and `filter
 also sets the head tags with `useHead`: title, description, canonical, `hreflang` alternates, Open Graph.
 
 **Content and i18n live in `src/content/`**: `works.ts` (contact details, works, archive) and
-`ui-copy.ts` (UI strings). Works and archive entries are raw arrays checked at
+`ui-copy.ts` (`UI_COPY`, assembled from one file per language: `i18n/es.ts`, `ca.ts`, `en.ts`, all typed by
+`i18n/types.ts`). Works and archive entries are raw arrays checked at
 compile time with `satisfies ReadonlyArray<typeof XSchema.Encoded>`, then decoded once at startup with
 `Schema.decodeSync`. All UI text is in `UI_COPY.es` / `.ca` / `.en`, typed by the `UiCopy` interface — add
 a key there and TypeScript forces every translation. Localized content fields are `{ es, ca, en }`
@@ -112,7 +113,7 @@ Unit tests (`tests/unit`, Vitest) swap the live layers for test layers (`Layer.s
 is aliased to a stub there.
 
 **Contact form = server function.** `src/server/submit-inquiry.ts` (`"use server"`, async exports only)
-is called from `services/inquiry.ts`; the plugin compiles it to an RPC to `/_server` (same-origin
+is called from `services/inquiry-client.ts`; the plugin compiles it to an RPC to `/_server` (same-origin
 protected by `@solidjs/web`). It reads the request (IP, language) via `getRequestEvent()` before any
 await and runs `handleInquiry` from `src/server/inquiries.ts` (`import 'server-only'`): decode with the
 shared `InquiryRequestSchema` (text fields are `Schema.Trim` + checks, so both sides trim the same way;
@@ -146,7 +147,8 @@ no paid limits/placement; workers.dev URL).
 
 **CSS design tokens** in `src/styles/tokens/`: `primitives.css` (raw palette/scales) → `semantic.css`
 (roles, remapped per theme via `[data-theme='gallery' | 'stage']`) → `components.css`. Component styles
-in `layout.css` must use semantic/component tokens, never `--palette-*`. Contrast is enforced by the
+live in `src/styles/components/` (one file per component/section, each with its own `@media` rules,
+imported in cascade order by `global.css`) and must use semantic/component tokens, never `--palette-*`. Contrast is enforced by the
 axe tests; `--palette-stone-500` was darkened specifically to pass 4.5:1.
 
 ## Solid 2 / Effect 4 specifics (not Solid 1 / Effect 3)
