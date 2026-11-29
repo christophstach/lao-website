@@ -30,6 +30,8 @@ export const Inquiries = Cloudflare.D1.Database('Inquiries', {
 });
 
 export const Website = Cloudflare.Website.Vite('Website', {
+  // Fixed Worker name → https://lao.<account subdomain>.workers.dev
+  name: 'lao',
   main: './worker/index.ts',
   assets: {
     notFoundHandling: 'single-page-application',
