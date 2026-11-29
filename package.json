@@ -15,9 +15,9 @@
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "check": "npm run typecheck && npm run lint && npm run format:check",
-    "plan": "alchemy plan",
-    "deploy": "alchemy deploy",
-    "destroy": "alchemy destroy",
+    "plan": "alchemy plan --stage prod",
+    "deploy": "alchemy deploy --stage prod",
+    "destroy": "alchemy destroy --stage prod",
     "test:a11y": "playwright test -c tests/playwright.config.ts",
     "prepare": "effect-tsgo patch --typescript --oxlint"
   },

@@ -122,7 +122,10 @@ Secrets Store. All of it is available on the free plan (Durable Objects: SQLite 
 Secrets Store: 100 secrets per account). `npm run dev:cf` uses throwaway local state in
 `.alchemy/` instead, so local development needs no Cloudflare login.
 
-**CI.** Set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` instead of logging in.
+**Automatic deploys.** The `deploy` job in `.github/workflows/checks.yml` deploys stage `prod` after
+every successful push to `main` (or by hand: Actions → Checks → Run workflow). It needs the repository
+secret `CLOUDFLARE_API_TOKEN`: an API token with Workers Scripts, D1 and Secrets Store **Edit** and
+Account Settings **Read**. The account ID is pinned in `alchemy.run.ts` and the workflow.
 
 ## Contact form
 

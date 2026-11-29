@@ -39,9 +39,14 @@ export const Website = Cloudflare.Website.Vite('Website', {
   logpush: false,
 });
 
+/** The Cloudflare account this site deploys to; pinned so a deploy can never land elsewhere. */
+const ACCOUNT_ID = '5f9fe665ad1da184809eb9942daa7078';
+
 /** Remote state for deploys; local state for `alchemy dev` (which sets ALCHEMY_DEV). */
 const state = Layer.unwrap(
-  Effect.map(Alchemy.ALCHEMY_DEV, (dev) => (dev ? localState() : Cloudflare.state())),
+  Effect.map(Alchemy.ALCHEMY_DEV, (dev) =>
+    dev ? localState() : Cloudflare.state({ accountId: ACCOUNT_ID }),
+  ),
 ).pipe(Layer.orDie);
 
 export type WebsiteEnv = Cloudflare.InferEnv<typeof Website>;

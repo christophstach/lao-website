@@ -27,7 +27,10 @@ npm run plan | deploy | destroy                # Alchemy; needs `npx alchemy pro
 - `npx tsc --version` must show `+effect-tsgo`; if not, re-run `npm install` (the patch was lost).
 - Playwright: on a fresh machine run `npx playwright install chromium`, or set `PW_CHROMIUM_PATH` to an
   existing Chromium executable.
-- CI: `.github/workflows/checks.yml` runs `npm ci`, `npm run check`, `npm run test:a11y` on every push/PR.
+- CI: `.github/workflows/checks.yml` runs `npm ci`, `npm run check`, `npm run test:a11y` on every push/PR;
+  its `deploy` job then deploys stage `prod` from `main` (secret `CLOUDFLARE_API_TOKEN`). Deploying from a
+  Claude Code cloud session fails at the asset upload: the session proxy overwrites the `Authorization`
+  header on api.cloudflare.com, clobbering Cloudflare's upload-session JWT — deploy via CI instead.
 
 ## Architecture
 
