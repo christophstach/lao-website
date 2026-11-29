@@ -84,7 +84,8 @@ native speaker: have them proofread. Components must not contain hard-coded user
 
 **Preferences are cookies** (`lao_locale`, `lao_theme`; `src/domain/preferences.ts`). The language is
 the URL's; `lao_locale` only remembers an explicit switch (for the `/` redirect and the 404 page's
-language). `PreferencesService.initial` reads the URL path, then the request cookies/`Accept-Language`, on
+language). `PreferencesLive` is `PreferencesServerLive` or `PreferencesBrowserLive`, picked by `isServer`
+(a build-time constant per Vite environment). `PreferencesService.initial` reads the URL path, then the request cookies/`Accept-Language`, on
 the server and `location`/`document.cookie` (+ `<html lang>`) on the client, so hydration matches. Cookies
 are written only on an explicit choice; without a theme cookie the client switches to the system theme in
 `onSettled`, and the inline script in `Document.tsx` (which hard-codes the cookie name) paints it first.
