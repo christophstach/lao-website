@@ -1,11 +1,7 @@
 import { For } from 'solid-js';
 
 import type { Discipline } from '../domain/schemas';
-import type { PortfolioStore } from '../runtime/state';
-
-interface MovementSectionProps {
-  readonly store: PortfolioStore;
-}
+import { usePortfolioStore } from '../runtime/state';
 
 const DISCIPLINES: ReadonlyArray<Discipline> = [
   'all',
@@ -15,47 +11,48 @@ const DISCIPLINES: ReadonlyArray<Discipline> = [
   'gallery',
 ];
 
-export function MovementSection(props: MovementSectionProps) {
+export function MovementSection() {
+  const store = usePortfolioStore();
   return (
     <section id="movement" class="section">
       <div class="container">
         <div class="section__header">
           <div>
-            <span class="section__index">{props.store.copy().sections.movement.index}</span>
-            <h2 class="section__title">{props.store.copy().sections.movement.title}</h2>
+            <span class="section__index">{store.copy().sections.movement.index}</span>
+            <h2 class="section__title">{store.copy().sections.movement.title}</h2>
           </div>
-          <p class="section__intro">{props.store.copy().sections.movement.intro}</p>
+          <p class="section__intro">{store.copy().sections.movement.intro}</p>
         </div>
 
         <fieldset class="filter-bar">
-          <legend class="visually-hidden">{props.store.copy().a11y.filterWorks}</legend>
+          <legend class="visually-hidden">{store.copy().a11y.filterWorks}</legend>
           <For each={DISCIPLINES}>
             {(item) => (
               <button
                 type="button"
                 class="filter-btn"
-                aria-pressed={props.store.discipline() === item ? 'true' : 'false'}
-                onClick={() => props.store.setDiscipline(item)}
+                aria-pressed={store.discipline() === item ? 'true' : 'false'}
+                onClick={() => store.setDiscipline(item)}
               >
-                {props.store.copy().filters[item]}
+                {store.copy().filters[item]}
               </button>
             )}
           </For>
         </fieldset>
 
         <div class="works-grid" aria-live="polite">
-          <For each={props.store.filteredWorks()}>
+          <For each={store.filteredWorks()}>
             {(work) => (
               <article class="work-card">
                 <button
                   type="button"
                   class={['work-card__media', { 'work-card__media--portrait': work.portrait }]}
-                  onClick={() => props.store.setLightboxId(work.id)}
-                  aria-label={`${props.store.copy().a11y.inspect}: ${work.title[props.store.locale()]}`}
+                  onClick={() => store.setLightboxId(work.id)}
+                  aria-label={`${store.copy().a11y.inspect}: ${work.title[store.locale()]}`}
                 >
                   <img
                     src={work.image}
-                    alt={work.alt[props.store.locale()]}
+                    alt={work.alt[store.locale()]}
                     loading="lazy"
                     decoding="async"
                   />
@@ -65,9 +62,9 @@ export function MovementSection(props: MovementSectionProps) {
                     <span>{work.index}</span>
                     <span>{work.year}</span>
                   </div>
-                  <h3 class="work-card__title">{work.title[props.store.locale()]}</h3>
-                  <p class="work-card__desc">{work.medium[props.store.locale()]}</p>
-                  <p class="work-card__desc">{work.description[props.store.locale()]}</p>
+                  <h3 class="work-card__title">{work.title[store.locale()]}</h3>
+                  <p class="work-card__desc">{work.medium[store.locale()]}</p>
+                  <p class="work-card__desc">{work.description[store.locale()]}</p>
                 </div>
               </article>
             )}

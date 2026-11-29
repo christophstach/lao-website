@@ -1,5 +1,12 @@
 import { Effect } from 'effect';
-import { createEffect, createMemo, createSignal, onSettled } from 'solid-js';
+import {
+  createContext,
+  createEffect,
+  createMemo,
+  createSignal,
+  onSettled,
+  useContext,
+} from 'solid-js';
 
 import { PORTFOLIO_WORKS, UI_COPY } from '../domain/content';
 import type { PreferenceStorageError } from '../domain/errors';
@@ -89,3 +96,12 @@ export function createPortfolioStore() {
 }
 
 export type PortfolioStore = ReturnType<typeof createPortfolioStore>;
+
+/**
+ * The store for the component tree. `App` creates it once per render (per request on the
+ * server) and provides it with `<PortfolioContext value={store}>`; default-less, so reading
+ * it outside the provider throws instead of silently getting nothing.
+ */
+export const PortfolioContext = createContext<PortfolioStore>(undefined, { name: 'Portfolio' });
+
+export const usePortfolioStore = () => useContext(PortfolioContext);

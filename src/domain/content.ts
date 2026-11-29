@@ -169,6 +169,15 @@ export const GALLERY_ARCHIVE: ReadonlyArray<ExhibitionItem> = Schema.decodeSync(
 )(RAW_ARCHIVE);
 
 export interface UiCopy {
+  /** Document head: `<title>`, meta description and Open Graph text. */
+  readonly meta: {
+    readonly title: string;
+    readonly description: string;
+    readonly ogTitle: string;
+    readonly ogDescription: string;
+    /** Open Graph locale, e.g. `en_US`. */
+    readonly ogLocale: string;
+  };
   readonly skipToContent: string;
   readonly menuLabel: string;
   readonly closeLabel: string;
@@ -256,6 +265,14 @@ export interface UiCopy {
 
 export const UI_COPY: Readonly<Record<Locale, UiCopy>> = {
   en: {
+    meta: {
+      title: 'María de la O (La O) — Ballet, Contemporary Dance & Visual Art',
+      description:
+        'Portfolio of María de la O (La O) — professional ballet and contemporary dancer, visual artist, and art gallery collaborator.',
+      ogTitle: 'María de la O (La O)',
+      ogDescription: 'Ballet & contemporary dancer, visual artist, and art gallery collaborator.',
+      ogLocale: 'en_US',
+    },
     skipToContent: 'Skip to content',
     menuLabel: 'Menu',
     closeLabel: 'Close',
@@ -382,6 +399,15 @@ export const UI_COPY: Readonly<Record<Locale, UiCopy>> = {
     },
   },
   es: {
+    meta: {
+      title: 'María de la O (La O) — Ballet, danza contemporánea y artes visuales',
+      description:
+        'Portafolio de María de la O (La O) — bailarina profesional de ballet y danza contemporánea, artista visual y colaboradora de galerías de arte.',
+      ogTitle: 'María de la O (La O)',
+      ogDescription:
+        'Bailarina de ballet y danza contemporánea, artista visual y colaboradora de galerías de arte.',
+      ogLocale: 'es_ES',
+    },
     skipToContent: 'Saltar al contenido',
     menuLabel: 'Menú',
     closeLabel: 'Cerrar',

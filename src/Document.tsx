@@ -1,4 +1,4 @@
-import { HydrationScript } from '@solidjs/web';
+import { HydrationScript, getRequestEvent, isServer } from '@solidjs/web';
 import type { JSX } from '@solidjs/web';
 
 import { THEME_COOKIE } from './domain/preferences';
@@ -14,6 +14,18 @@ const themeScript = `(function(){try{var m=document.cookie.match(/(?:^|; )${THEM
 const FONTS =
   'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap';
 
+/**
+ * The CSP nonce that `src/server/middleware.ts` puts on the request event, for the inline
+ * script below (the runtime's own scripts get it automatically). Server only: the browser
+ * hides nonces from the DOM, and the script has run by the time the page hydrates.
+ */
+const scriptNonce = () => {
+  if (!isServer) return undefined;
+  const nonce = getRequestEvent()?.nonce;
+  if (typeof nonce === 'string') return nonce;
+  return nonce?.script || undefined;
+};
+
 interface DocumentProps {
   readonly children?: JSX.Element;
 }
@@ -26,24 +38,14 @@ export default function Document(props: DocumentProps) {
       <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>María de la O (La O) — Ballet, Contemporary Dance &amp; Visual Art</title>
-        <meta
-          name="description"
-          content="Portfolio of María de la O (La O) — professional ballet and contemporary dancer, visual artist, and art gallery collaborator."
-        />
+        {/* Title, description, Open Graph text and theme-color come from App's useHead (per locale). */}
         <meta property="og:type" content="website" />
-        <meta property="og:title" content="María de la O (La O)" />
-        <meta
-          property="og:description"
-          content="Ballet & contemporary dancer, visual artist, and art gallery collaborator."
-        />
         <meta property="og:image" content="/images/hero-movement.jpg" />
-        <meta name="theme-color" content="#f6f3ee" />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
         <link href={FONTS} rel="stylesheet" />
-        <script innerHTML={themeScript} />
+        <script nonce={scriptNonce()} innerHTML={themeScript} />
         <HydrationScript />
       </head>
       <body>{props.children}</body>

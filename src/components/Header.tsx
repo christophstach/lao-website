@@ -1,23 +1,20 @@
 import { For } from 'solid-js';
 
-import type { PortfolioStore } from '../runtime/state';
+import { usePortfolioStore } from '../runtime/state';
 
-interface HeaderProps {
-  readonly store: PortfolioStore;
-}
-
-export function Header(props: HeaderProps) {
+export function Header() {
+  const store = usePortfolioStore();
   return (
     <header class="site-header">
       <div class="container site-header__inner">
         <a href="#home" class="brand-mark">
           <span class="brand-mark__monogram">La O</span>
           <span class="brand-mark__full">María de la O</span>
-          <span class="visually-hidden"> — {props.store.copy().a11y.home}</span>
+          <span class="visually-hidden"> — {store.copy().a11y.home}</span>
         </a>
 
-        <nav class="header-nav" aria-label={props.store.copy().a11y.primaryNav}>
-          <For each={props.store.copy().nav}>
+        <nav class="header-nav" aria-label={store.copy().a11y.primaryNav}>
+          <For each={store.copy().nav}>
             {(item) => (
               <a class="header-nav__link" href={`#${item.id}`}>
                 {item.label}
@@ -27,32 +24,30 @@ export function Header(props: HeaderProps) {
         </nav>
 
         <div class="header-controls">
-          <button type="button" class="control-pill" onClick={() => props.store.toggleLocale()}>
-            <span class={{ 'is-active': props.store.locale() === 'en' }}>EN</span>
+          <button type="button" class="control-pill" onClick={() => store.toggleLocale()}>
+            <span class={{ 'is-active': store.locale() === 'en' }}>EN</span>
             <span aria-hidden="true">/</span>
-            <span class={{ 'is-active': props.store.locale() === 'es' }}>ES</span>
-            <span class="visually-hidden"> — {props.store.copy().a11y.switchLanguage}</span>
+            <span class={{ 'is-active': store.locale() === 'es' }}>ES</span>
+            <span class="visually-hidden"> — {store.copy().a11y.switchLanguage}</span>
           </button>
 
           <button
             type="button"
             class="control-pill"
-            onClick={() => props.store.toggleTheme()}
-            aria-label={props.store.copy().a11y.switchTheme}
+            onClick={() => store.toggleTheme()}
+            aria-label={store.copy().a11y.switchTheme}
           >
-            {props.store.theme() === 'gallery'
-              ? props.store.copy().themeStage
-              : props.store.copy().themeGallery}
+            {store.theme() === 'gallery' ? store.copy().themeStage : store.copy().themeGallery}
           </button>
 
           <button
             type="button"
             class="control-pill control-pill--solid"
-            onClick={() => props.store.setMenuOpen(true)}
-            aria-expanded={props.store.menuOpen() ? 'true' : 'false'}
+            onClick={() => store.setMenuOpen(true)}
+            aria-expanded={store.menuOpen() ? 'true' : 'false'}
             aria-controls="site-menu"
           >
-            {props.store.copy().menuLabel}
+            {store.copy().menuLabel}
           </button>
         </div>
       </div>

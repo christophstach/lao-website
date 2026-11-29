@@ -6,15 +6,17 @@ export default defineConfig({
     solid({
       // Start mode: the plugin owns the entries (src/App.tsx inside src/Document.tsx),
       // streams server-side rendering and serves "use server" functions at /_server.
-      start: true,
+      // The middleware sets the CSP nonce and security headers on every Worker response.
+      start: { middleware: './src/server/middleware.ts' },
       ssr: true,
       serverFunctions: true,
     }),
   ],
-  // Provided by the Cloudflare Workers runtime; never bundled.
+  // Provided by the Cloudflare Workers runtime; never bundled. `build` (not only the ssr
+  // environment) because the plugin's buildApp hook runs a further build that resolves it too.
   ssr: { external: ['cloudflare:workers'] },
   build: {
     target: 'es2023',
-    rollupOptions: { external: ['cloudflare:workers'] },
+    rolldownOptions: { external: ['cloudflare:workers'] },
   },
 });

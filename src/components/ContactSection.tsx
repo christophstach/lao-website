@@ -5,12 +5,8 @@ import { CONTACT } from '../domain/content';
 import type { InquiryError } from '../domain/errors';
 import type { InquiryCategory, InquiryField, InquiryReceipt } from '../domain/schemas';
 import { appRuntime } from '../runtime/app-runtime';
-import type { PortfolioStore } from '../runtime/state';
+import { usePortfolioStore } from '../runtime/state';
 import { InquiryService, isFieldValid } from '../services/inquiry';
-
-interface ContactSectionProps {
-  readonly store: PortfolioStore;
-}
 
 type Status =
   | { readonly kind: 'idle' }
@@ -29,11 +25,12 @@ const CATEGORIES: ReadonlyArray<InquiryCategory> = [
   'press',
 ];
 
-export function ContactSection(props: ContactSectionProps) {
+export function ContactSection() {
+  const store = usePortfolioStore();
   const [invalid, setInvalid] = createSignal<ReadonlyArray<InquiryField>>([]);
   const [status, setStatus] = createSignal<Status>({ kind: 'idle' });
 
-  const t = () => props.store.copy().sections.contact;
+  const t = () => store.copy().sections.contact;
   const isInvalid = (field: InquiryField) => invalid().includes(field);
 
   /** Clear a field's error as soon as the visitor fixes it. */

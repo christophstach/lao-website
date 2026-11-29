@@ -1,15 +1,12 @@
 import { For } from 'solid-js';
 
 import { PORTFOLIO_WORKS } from '../domain/content';
-import type { PortfolioStore } from '../runtime/state';
-
-interface HeroProps {
-  readonly store: PortfolioStore;
-}
+import { usePortfolioStore } from '../runtime/state';
 
 const heroAlt = PORTFOLIO_WORKS.find((w) => w.image === '/images/hero-movement.jpg')?.alt;
 
-export function Hero(props: HeroProps) {
+export function Hero() {
+  const store = usePortfolioStore();
   return (
     <section id="home" class="hero">
       <div class="container hero__grid">
@@ -17,7 +14,7 @@ export function Hero(props: HeroProps) {
           <div class="hero__eyebrow">
             <span>01</span>
             <span aria-hidden="true">—</span>
-            <span>{props.store.copy().hero.eyebrow}</span>
+            <span>{store.copy().hero.eyebrow}</span>
           </div>
 
           <h1 class="hero__title">
@@ -26,10 +23,10 @@ export function Hero(props: HeroProps) {
             <span class="hero__title-italic">de la O</span>
           </h1>
 
-          <p class="hero__subtitle">{props.store.copy().hero.subtitle}</p>
+          <p class="hero__subtitle">{store.copy().hero.subtitle}</p>
 
           <div class="hero__links">
-            <For each={props.store.copy().hero.links}>
+            <For each={store.copy().hero.links}>
               {(link) => (
                 <a class="directional-link" href={link.href}>
                   {link.label}
@@ -42,13 +39,13 @@ export function Hero(props: HeroProps) {
         <figure class="hero__plate">
           <img
             src="/images/hero-movement.jpg"
-            alt={heroAlt?.[props.store.locale()] ?? ''}
+            alt={heroAlt?.[store.locale()] ?? ''}
             width="928"
             height="1152"
             fetchpriority="high"
           />
           <figcaption class="hero__caption">
-            <span>{props.store.copy().hero.plateCaption}</span>
+            <span>{store.copy().hero.plateCaption}</span>
             <span>La O</span>
           </figcaption>
         </figure>

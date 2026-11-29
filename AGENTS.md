@@ -39,12 +39,18 @@ npm run plan | deploy | destroy                # Alchemy; needs `npx alchemy pro
 ## Architecture
 
 **Start mode.** No `index.html` and no client entry: the plugin generates entries from `src/App.tsx`
-(default export) wrapped in `src/Document.tsx` (the full `<html>` with head, fonts and `<HydrationScript />`).
+(default export) wrapped in `src/Document.tsx` (the full `<html>` with the static head, fonts and
+`<HydrationScript />`). Locale- and theme-dependent head tags (title, description, Open Graph text,
+`theme-color`) are set in `App.tsx` with `useHead` from `@solidjs/web` — never hard-code them in `Document`.
+`src/server/middleware.ts` (`start.middleware`) sets a per-request CSP nonce (`event.nonce`) and security
+headers on every Worker response; any inline `<script>` must carry that nonce (see `scriptNonce` in
+`Document.tsx`) or the browser blocks it. `@solidjs/start-devtools` adds a dev-only toolbar automatically.
 Pages are server-rendered by the Worker and hydrated. Code that touches `window`/`document` must run in
 effects, `onSettled` or event handlers, or branch on `isServer` — never at module or component top level.
 
 **Single store, no router.** `App.tsx` creates one store (`runtime/state.ts`, `createPortfolioStore`)
-and passes it as `store` to every section component. It holds locale, theme, discipline filter, menu
+and provides it with `<PortfolioContext value={store}>`; components read it with `usePortfolioStore()`
+(default-less context: outside the provider it throws). It holds locale, theme, discipline filter, menu
 and lightbox state, and the derived `copy()` (current-locale UI strings) and `filteredWorks()`.
 Navigation is in-page anchors (`#movement`, `#contact`, …).
 

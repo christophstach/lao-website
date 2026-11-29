@@ -15,6 +15,12 @@ const ONE_YEAR_SECONDS = 60 * 60 * 24 * 365;
 /** Theme rendered when the visitor has not chosen one (the client may switch to the system theme). */
 export const DEFAULT_THEME: Theme = 'gallery';
 
+/** Browser UI color (`<meta name="theme-color">`) per theme: each theme's `--color-bg`. */
+export const THEME_COLOR: Readonly<Record<Theme, string>> = {
+  gallery: '#f6f3ee',
+  stage: '#11100f',
+};
+
 export interface StoredPreferences {
   readonly locale: Locale | undefined;
   readonly theme: Theme | undefined;
