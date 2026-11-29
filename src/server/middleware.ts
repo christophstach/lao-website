@@ -48,14 +48,9 @@ const ROOT_PATH = LOCALE_PATH[DEFAULT_LOCALE];
  *   Crawlers and link previews send neither, so `/` stays the indexable Spanish page.
  *   `/en` is always English, whatever the cookie says.
  */
-/** Former language URLs → their current page (`/es` was the Spanish page before `/` was). */
-const MOVED_PATHS: Readonly<Record<string, string>> = { '/es': '/', '/es/': '/' };
-
 const languageRedirect = (request: Request): Response | undefined => {
   if (request.method !== 'GET' && request.method !== 'HEAD') return undefined;
   const url = new URL(request.url);
-  const moved = MOVED_PATHS[url.pathname];
-  if (moved !== undefined) return redirect(`${moved}${url.search}`, 301);
   for (const locale of LOCALES) {
     const path = LOCALE_PATH[locale];
     if (path !== ROOT_PATH && url.pathname === `${path}/`) {

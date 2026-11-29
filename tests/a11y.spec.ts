@@ -160,12 +160,9 @@ test.describe('language URLs', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   });
 
-  test('/en/ redirects to /en, the former /es to /', async ({ page }) => {
+  test('/en/ redirects to /en', async ({ page }) => {
     await page.goto('/en/');
     await expect(page).toHaveURL(`${BASE_URL}/en`);
-    await page.context().addCookies([{ name: 'lao_locale', value: 'es', url: BASE_URL }]);
-    await page.goto('/es');
-    await expect(page).toHaveURL(`${BASE_URL}/`);
   });
 
   // Chromium derives Accept-Language from the context locale (extra headers do not override it).
