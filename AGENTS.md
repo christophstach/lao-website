@@ -104,7 +104,9 @@ photo is `priority` (eager, `fetchpriority="high"`); it is the LCP element, so n
 (no opacity/clip animation on it or its ancestors). Fonts are self-hosted variable WOFF2 subsets in
 `public/fonts/` (`src/styles/fonts.css`, OFL; no Google Fonts request); `Document.tsx` preloads only the
 two whose swap would shift the hero (Cormorant normal, Plus Jakarta). Sections below the hero use
-`content-visibility: auto`. Measure with a production build (`npm run build && npx vite preview`) behind
+`content-visibility: auto`. All CSS is inlined into the server-rendered `<head>` (`InlineStyles` in
+`Document.tsx`, `global.css?inline`; server only, so the bundle doesn't carry it): first paint needs no
+stylesheet request. `App.tsx` imports `global.css` only in development, for hot reload. Measure with a production build (`npm run build && npx vite preview`) behind
 compression and some latency; plain localhost skews Lighthouse's simulation.
 
 **Preferences are cookies** (`lao_locale`, `lao_theme`; `src/shared/preferences.ts`). The language is

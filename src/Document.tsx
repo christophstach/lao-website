@@ -6,6 +6,8 @@ import { appRuntime } from './runtime/app-runtime';
 import { PreferencesService } from './services/preferences';
 import { THEME_COOKIE } from './shared/preferences';
 
+import globalCss from './styles/global.css?inline';
+
 /**
  * Runs before first paint: a visitor without a theme cookie gets their system's color
  * scheme immediately, so a dark-mode visitor never sees a flash of the light theme.
@@ -28,6 +30,12 @@ const scriptNonce = () => {
   if (typeof nonce === 'string') return nonce;
   return nonce?.script || undefined;
 };
+
+/** The server writes the styles; the browser bundle omits the string and hydrates the element as is. */
+function InlineStyles() {
+  if (isServer) return <style innerHTML={globalCss} />;
+  return <style />;
+}
 
 interface DocumentProps {
   readonly children?: JSX.Element;
@@ -53,6 +61,10 @@ export default function Document(props: DocumentProps) {
         <For each={PRELOADED_FONTS}>
           {(font) => <link rel="preload" href={font} as="font" type="font/woff2" crossorigin="" />}
         </For>
+        {/* All styles inline (about 6 KB compressed): first paint needs no further request.
+            Server only: the browser bundle leaves the string out, and the hydrated <style>
+            keeps its server-rendered content. */}
+        <InlineStyles />
         <script nonce={scriptNonce()} innerHTML={themeScript} />
         <HydrationScript />
       </head>
