@@ -1,6 +1,7 @@
 import { createEffect, createMemo, Show } from 'solid-js';
 
 import { usePortfolioStore } from '../store/portfolio-store';
+import { withViewTransition } from './view-transition';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -20,6 +21,8 @@ export function Lightbox() {
     if (next) store.setLightboxId(next.id);
   };
   const close = () => store.setLightboxId(null);
+  /** Closing by button or Escape shrinks the picture back into its card. */
+  const closeAnimated = () => withViewTransition('lightbox', close);
 
   createEffect(
     () => store.lightboxId() !== null,
@@ -36,6 +39,11 @@ export function Lightbox() {
       ref={(el) => (dialog = el)}
       aria-label={store.copy().a11y.lightbox}
       onClose={close}
+      onCancel={(e) => {
+        // Escape: close through the transition instead of the dialog's instant close.
+        e.preventDefault();
+        closeAnimated();
+      }}
       onKeyDown={(e) => {
         if (e.key === 'ArrowRight') step(1);
         if (e.key === 'ArrowLeft') step(-1);
@@ -48,13 +56,21 @@ export function Lightbox() {
               <span>
                 {pad(position() + 1)} / {pad(works().length)} — {item().title[store.locale()]}
               </span>
-              <button type="button" class="control-pill control-pill--inverse" onClick={close}>
+              <button
+                type="button"
+                class="control-pill control-pill--inverse"
+                onClick={closeAnimated}
+              >
                 {store.copy().closeLabel}
               </button>
             </div>
 
             <div class="lightbox__stage">
-              <img src={item().image} alt={item().alt[store.locale()]} />
+              <img
+                src={item().image}
+                alt={item().alt[store.locale()]}
+                style={{ 'view-transition-name': 'lightbox-image' }}
+              />
             </div>
 
             <div class="lightbox__controls">

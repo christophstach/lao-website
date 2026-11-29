@@ -1,4 +1,4 @@
-import { For } from 'solid-js';
+import { flush, For } from 'solid-js';
 
 import type { Discipline } from '../shared/schemas';
 import { usePortfolioStore } from '../store/portfolio-store';
@@ -35,7 +35,9 @@ export function MovementSection() {
                 aria-pressed={store.discipline() === item ? 'true' : 'false'}
                 onClick={() => {
                   if (store.discipline() !== item) {
-                    withViewTransition(() => store.setDiscipline(item));
+                    withViewTransition('filter', () => {
+                      store.setDiscipline(item);
+                    });
                   }
                 }}
               >
@@ -52,12 +54,25 @@ export function MovementSection() {
                 <button
                   type="button"
                   class={['work-card__media', { 'work-card__media--portrait': work.portrait }]}
-                  onClick={() => store.setLightboxId(work.id)}
+                  onClick={() => {
+                    // Name this card's image first, so the transition starts from it.
+                    store.setLightboxOriginId(work.id);
+                    flush();
+                    withViewTransition('lightbox', () => {
+                      store.setLightboxId(work.id);
+                    });
+                  }}
                   aria-label={`${store.copy().a11y.inspect}: ${work.title[store.locale()]}`}
                 >
                   <img
                     src={work.image}
                     alt={work.alt[store.locale()]}
+                    style={{
+                      'view-transition-name':
+                        store.lightboxId() === null && store.lightboxOriginId() === work.id
+                          ? 'lightbox-image'
+                          : 'none',
+                    }}
                     loading="lazy"
                     decoding="async"
                   />

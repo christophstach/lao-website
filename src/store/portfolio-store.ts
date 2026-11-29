@@ -39,6 +39,11 @@ export function createPortfolioStore() {
   const [menuOpen, setMenuOpen] = createSignal(false);
   /** id of the work shown in the lightbox, or null when closed. */
   const [lightboxId, setLightboxId] = createSignal<string | null>(null);
+  /**
+   * The work the lightbox shows or last showed (kept after closing): its grid image carries the
+   * view-transition name, so opening grows that picture and closing shrinks it back.
+   */
+  const [lightboxOriginId, setLightboxOriginId] = createSignal<string | null>(null);
 
   const copy = createMemo(() => UI_COPY[locale()]);
 
@@ -108,7 +113,12 @@ export function createPortfolioStore() {
     menuOpen,
     setMenuOpen,
     lightboxId,
-    setLightboxId,
+    setLightboxId: (id: string | null) => {
+      if (id !== null) setLightboxOriginId(id);
+      setLightboxId(id);
+    },
+    lightboxOriginId,
+    setLightboxOriginId,
     lightboxWorks,
     copy,
     filteredWorks,

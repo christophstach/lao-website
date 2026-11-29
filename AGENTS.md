@@ -152,8 +152,13 @@ imported in cascade order by `global.css`) and must use semantic/component token
 axe tests; `--palette-stone-500` was darkened specifically to pass 4.5:1.
 
 **Motion** (`src/styles/motion.css` keyframes + per-component rules): the hero entrance (CSS only, runs
-before hydration), scroll reveals (`animation-timeline: view()` inside `@supports`) and the works filter
-(`withViewTransition` in `components/view-transition.ts`; cards carry `view-transition-name: work-<id>`).
+before hydration), scroll reveals (`animation-timeline: view()` inside `@supports`), drawn link
+underlines, and view transitions via `withViewTransition(kind, update)` in `components/view-transition.ts`
+(it sets `<html data-transition=kind>` for CSS, `flush()`es Solid's updates, skips for reduced motion):
+`filter` (cards named `work-<id>`), `lightbox` (grid picture ↔ lightbox picture share `lightbox-image`;
+Escape goes through `cancel`), `theme` (circular reveal from the toggle, CSS transitions paused) and
+`language` (router navigation inside the transition; waits with timers, as frames don't run meanwhile).
+Inline names apply only in their own kind of transition (motion.css), so they never paint above others.
 Entrance/reveal animations are attached only under `prefers-reduced-motion: no-preference`, use
 `backwards` fill (last keyframe = natural style, so content is never left hidden) and animate
 `translate`/`scale`, not `transform` (hover uses that). The a11y tests run with reduced motion.

@@ -2,6 +2,7 @@ import { For } from 'solid-js';
 
 import { usePortfolioStore } from '../store/portfolio-store';
 import { LanguageSwitch } from './LanguageSwitch';
+import { revealFrom, withViewTransition } from './view-transition';
 
 export function Header() {
   const store = usePortfolioStore();
@@ -30,7 +31,10 @@ export function Header() {
           <button
             type="button"
             class="control-pill theme-toggle"
-            onClick={() => store.toggleTheme()}
+            onClick={(e) => {
+              revealFrom(e.currentTarget);
+              withViewTransition('theme', () => store.toggleTheme());
+            }}
             aria-label={store.copy().a11y.switchTheme}
           >
             {/* Both icons are rendered; CSS shows the one for the theme you switch to (moon in

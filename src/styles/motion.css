@@ -40,3 +40,67 @@
 ::view-transition-group(root) {
   animation-duration: var(--duration-fast);
 }
+
+/*
+ * Theme switch: the new theme spreads from the toggle as a widening circle (--reveal-* are set
+ * by `revealFrom` in components/view-transition.ts). CSS transitions are paused meanwhile, so the
+ * snapshot of the new theme is already in its final colours.
+ */
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0 at var(--reveal-x, 50%) var(--reveal-y, 0));
+  }
+  to {
+    clip-path: circle(var(--reveal-radius, 150%) at var(--reveal-x, 50%) var(--reveal-y, 0));
+  }
+}
+
+:root[data-transition='theme'],
+:root[data-transition='theme'] * {
+  transition: none !important;
+}
+
+:root[data-transition='theme']::view-transition-old(root) {
+  animation: none;
+}
+
+:root[data-transition='theme']::view-transition-new(root) {
+  animation: theme-reveal var(--duration-entrance) var(--ease-adagio);
+}
+
+/* Language switch: the page cross-fades from one language into the other. */
+:root[data-transition='language']::view-transition-group(root) {
+  animation-duration: var(--duration-base);
+}
+
+/*
+ * Elements named inline only animate on their own in their kind of transition: the work cards
+ * when filtering, the grid picture when opening/closing the lightbox. Otherwise they stay part
+ * of the page snapshot (named layers paint above it, e.g. above the opening lightbox).
+ */
+:root:not([data-transition='filter']) .work-card,
+:root:not([data-transition='lightbox']) .work-card__media img {
+  view-transition-name: none !important;
+}
+
+/*
+ * Drawn underline: a 1px line grows from the left on hover/focus, for the directional links
+ * (hero, contact, footer, 404) and the header navigation.
+ */
+.directional-link,
+.header-nav__link {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: left bottom;
+  background-size: 0% 1px;
+  transition:
+    background-size var(--duration-base) var(--ease-adagio),
+    color var(--duration-fast) var(--ease-allegro);
+}
+
+.directional-link:hover,
+.directional-link:focus-visible,
+.header-nav__link:hover,
+.header-nav__link:focus-visible {
+  background-size: 100% 1px;
+}

@@ -55,3 +55,23 @@
     display: none;
   }
 }
+
+/*
+ * Opening and closing (view transition 'lightbox'): the grid image and the lightbox image share
+ * the name `lightbox-image`, so the picture grows out of its card and shrinks back into it. Both
+ * snapshots fill the moving frame (cover), as the card crops the photo and the lightbox doesn't.
+ */
+::view-transition-group(lightbox-image) {
+  animation-duration: var(--duration-slow);
+  animation-timing-function: var(--ease-adagio);
+}
+
+::view-transition-old(lightbox-image),
+::view-transition-new(lightbox-image) {
+  height: 100%;
+  object-fit: cover;
+}
+
+:root[data-transition='lightbox']::view-transition-group(root) {
+  animation-duration: var(--duration-base);
+}
