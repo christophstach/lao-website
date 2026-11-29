@@ -210,8 +210,6 @@ export interface UiCopy {
   readonly skipToContent: string;
   readonly menuLabel: string;
   readonly closeLabel: string;
-  readonly themeGallery: string;
-  readonly themeStage: string;
   readonly a11y: {
     readonly home: string;
     readonly primaryNav: string;
@@ -313,8 +311,6 @@ export const UI_COPY: Readonly<Record<Locale, UiCopy>> = {
     skipToContent: 'Skip to content',
     menuLabel: 'Menu',
     closeLabel: 'Close',
-    themeGallery: 'Gallery',
-    themeStage: 'Stage',
     a11y: {
       home: 'Home',
       primaryNav: 'Primary navigation',
@@ -454,8 +450,6 @@ export const UI_COPY: Readonly<Record<Locale, UiCopy>> = {
     skipToContent: 'Saltar al contenido',
     menuLabel: 'Menú',
     closeLabel: 'Cerrar',
-    themeGallery: 'Galería',
-    themeStage: 'Escena',
     a11y: {
       home: 'Inicio',
       primaryNav: 'Navegación principal',
@@ -597,8 +591,6 @@ export const UI_COPY: Readonly<Record<Locale, UiCopy>> = {
     skipToContent: 'Salta al contingut',
     menuLabel: 'Menú',
     closeLabel: 'Tanca',
-    themeGallery: 'Galeria',
-    themeStage: 'Escena',
     a11y: {
       home: 'Inici',
       primaryNav: 'Navegació principal',

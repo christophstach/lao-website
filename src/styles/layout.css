@@ -112,6 +112,24 @@
   border-color: var(--color-ink);
 }
 
+/* Theme toggle: icon-only pill (label via aria-label). Shows the theme you switch to. */
+.theme-toggle {
+  padding-inline: var(--space-2);
+}
+
+.theme-icon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+[data-theme='stage'] .theme-icon--moon,
+:root:not([data-theme='stage']) .theme-icon--sun {
+  display: none;
+}
+
 /* Language links: three small links in one pill; the current language is underlined. */
 .language-switch {
   cursor: default;
