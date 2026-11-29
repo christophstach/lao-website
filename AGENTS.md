@@ -151,6 +151,13 @@ live in `src/styles/components/` (one file per component/section, each with its 
 imported in cascade order by `global.css`) and must use semantic/component tokens, never `--palette-*`. Contrast is enforced by the
 axe tests; `--palette-stone-500` was darkened specifically to pass 4.5:1.
 
+**Motion** (`src/styles/motion.css` keyframes + per-component rules): the hero entrance (CSS only, runs
+before hydration), scroll reveals (`animation-timeline: view()` inside `@supports`) and the works filter
+(`withViewTransition` in `components/view-transition.ts`; cards carry `view-transition-name: work-<id>`).
+Entrance/reveal animations are attached only under `prefers-reduced-motion: no-preference`, use
+`backwards` fill (last keyframe = natural style, so content is never left hidden) and animate
+`translate`/`scale`, not `transform` (hover uses that). The a11y tests run with reduced motion.
+
 ## Solid 2 / Effect 4 specifics (not Solid 1 / Effect 3)
 
 - JSX comes from `@solidjs/web` (`jsxImportSource`); `render`, `Portal` are imported from there.
