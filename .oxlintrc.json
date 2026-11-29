@@ -30,7 +30,8 @@
         "allow": ["_tag"]
       }
     ],
-    "unicorn/consistent-function-scoping": "off"
+    "unicorn/consistent-function-scoping": "off",
+    "jsx-a11y/anchor-ambiguous-text": "error"
   },
   "ignorePatterns": ["dist/**", "node_modules/**", "public/**", ".alchemy/**"]
 }

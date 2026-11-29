@@ -9,7 +9,7 @@
     "dev:cf": "alchemy dev",
     "build": "vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p worker && tsc --noEmit -p tsconfig.infra.json",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p worker && tsc --noEmit -p tests && tsc --noEmit -p tsconfig.infra.json",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
     "format": "oxfmt",
@@ -17,7 +17,8 @@
     "check": "npm run typecheck && npm run lint && npm run format:check",
     "plan": "alchemy plan",
     "deploy": "alchemy deploy",
-    "destroy": "alchemy destroy"
+    "destroy": "alchemy destroy",
+    "test:a11y": "playwright test"
   },
   "dependencies": {
     "@solidjs/web": "^2.0.4",
@@ -27,9 +28,11 @@
   "devDependencies": {
     "@alchemy.run/cloudflare": "^2.0.0-beta.87",
     "@alchemy.run/frontend-frameworks": "^2.0.0-beta.87",
+    "@axe-core/playwright": "^4.14.1",
     "@babel/core": "^8.1.4",
     "@cloudflare/workers-types": "^5.20261129.1",
     "@effect/platform-node": "^4.1.7",
+    "@playwright/test": "^1.65.1",
     "@solidjs/babel-plugin": "^2.0.3",
     "@solidjs/vite-plugin": "^3.0.1",
     "@types/node": "^26.6.11",

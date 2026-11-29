@@ -112,8 +112,17 @@
   border-color: var(--color-ink);
 }
 
-.control-pill > span:not(.is-active):not([aria-hidden]) {
-  opacity: 0.45;
+.control-pill > span:not(.is-active):not([aria-hidden]):not(.visually-hidden) {
+  color: var(--color-ink-subtle);
+}
+
+.control-pill > span.is-active {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.control-pill--inverse > span:not(.is-active):not([aria-hidden]):not(.visually-hidden) {
+  color: var(--color-overlay-muted);
 }
 
 .control-pill--inverse {

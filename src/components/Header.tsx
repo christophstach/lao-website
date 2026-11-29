@@ -10,9 +10,10 @@ export function Header(props: HeaderProps) {
   return (
     <header class="site-header">
       <div class="container site-header__inner">
-        <a href="#home" class="brand-mark" aria-label={props.store.copy().a11y.home}>
+        <a href="#home" class="brand-mark">
           <span class="brand-mark__monogram">La O</span>
           <span class="brand-mark__full">María de la O</span>
+          <span class="visually-hidden"> — {props.store.copy().a11y.home}</span>
         </a>
 
         <nav class="header-nav" aria-label={props.store.copy().a11y.primaryNav}>
@@ -26,15 +27,11 @@ export function Header(props: HeaderProps) {
         </nav>
 
         <div class="header-controls">
-          <button
-            type="button"
-            class="control-pill"
-            onClick={() => props.store.toggleLocale()}
-            aria-label={props.store.copy().a11y.switchLanguage}
-          >
+          <button type="button" class="control-pill" onClick={() => props.store.toggleLocale()}>
             <span class={{ 'is-active': props.store.locale() === 'en' }}>EN</span>
             <span aria-hidden="true">/</span>
             <span class={{ 'is-active': props.store.locale() === 'es' }}>ES</span>
+            <span class="visually-hidden"> — {props.store.copy().a11y.switchLanguage}</span>
           </button>
 
           <button

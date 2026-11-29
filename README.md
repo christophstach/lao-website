@@ -37,7 +37,24 @@ npm run check      # typecheck (site, worker, infra) + oxlint + oxfmt --check
 npm run lint:fix
 npm run format
 npm run build
+npm run test:a11y  # accessibility tests in a real browser (see below)
 ```
+
+## Accessibility checks
+
+Two layers, both run automatically on every push and pull request
+(`.github/workflows/checks.yml`):
+
+- **Lint** (`npm run lint`): all 36 oxlint `jsx-a11y` rules on the source — alt text, ARIA
+  usage, labels, keyboard handlers, link text, `tabindex`, and more.
+- **Rendered page** (`npm run test:a11y`): Playwright opens the built site and runs
+  [axe-core](https://github.com/dequelabs/axe-core) against WCAG 2.0–2.2 A/AA plus best
+  practices. It covers both themes × both languages × desktop and mobile, and each interactive
+  state: the open menu, the artwork viewer, the contact form showing errors, and after sending.
+  A keyboard test checks the skip link and that focus stays in the menu until Escape.
+
+First run on a new machine: `npx playwright install chromium`. To reuse an existing Chromium,
+set `PW_CHROMIUM_PATH` to its executable.
 
 ## Project layout
 

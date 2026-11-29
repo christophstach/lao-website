@@ -262,7 +262,7 @@ export const UI_COPY: Readonly<Record<Locale, UiCopy>> = {
     themeGallery: 'Gallery',
     themeStage: 'Stage',
     a11y: {
-      home: 'María de la O — Home',
+      home: 'Home',
       primaryNav: 'Primary navigation',
       siteNav: 'Site navigation',
       switchLanguage: 'Cambiar a español',
@@ -388,7 +388,7 @@ export const UI_COPY: Readonly<Record<Locale, UiCopy>> = {
     themeGallery: 'Galería',
     themeStage: 'Escena',
     a11y: {
-      home: 'María de la O — Inicio',
+      home: 'Inicio',
       primaryNav: 'Navegación principal',
       siteNav: 'Navegación del sitio',
       switchLanguage: 'Switch to English',

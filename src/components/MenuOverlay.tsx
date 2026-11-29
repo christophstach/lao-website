@@ -56,11 +56,11 @@ export function MenuOverlay(props: MenuOverlayProps) {
           type="button"
           class="control-pill control-pill--inverse"
           onClick={() => props.store.toggleLocale()}
-          aria-label={props.store.copy().a11y.switchLanguage}
         >
           <span class={{ 'is-active': props.store.locale() === 'en' }}>EN</span>
           <span aria-hidden="true">/</span>
           <span class={{ 'is-active': props.store.locale() === 'es' }}>ES</span>
+          <span class="visually-hidden"> — {props.store.copy().a11y.switchLanguage}</span>
         </button>
       </div>
     </dialog>

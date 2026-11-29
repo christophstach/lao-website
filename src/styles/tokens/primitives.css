@@ -11,7 +11,7 @@
   --palette-bone-200: #ece6dc;
   --palette-bone-300: #ddd4c6;
   --palette-stone-400: #a69d90;
-  --palette-stone-500: #7a7267;
+  --palette-stone-500: #6b645a; /* darkened from #7a7267 to pass WCAG AA (4.5:1) on all bone surfaces */
   --palette-stone-600: #5c554c;
   --palette-ink-800: #292623;
   --palette-ink-900: #191715;
