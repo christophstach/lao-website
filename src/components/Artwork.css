@@ -1,0 +1,31 @@
+.artwork {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--cmp-artwork-paper);
+}
+
+.artwork__svg,
+.artwork__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.artwork__ground {
+  fill: var(--cmp-artwork-paper);
+}
+
+.artwork__grain {
+  fill: var(--cmp-artwork-paper-warm);
+  mix-blend-mode: multiply;
+}
+
+/* Ink plate: inverted monochrome for the hero */
+.artwork--ink {
+  background: var(--cmp-artwork-charcoal);
+}
+
+.artwork--ink .artwork__svg {
+  filter: invert(1) grayscale(1) contrast(1.15);
+}

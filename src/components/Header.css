@@ -1,0 +1,266 @@
+.site-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: var(--sys-z-header);
+  color: var(--cmp-header-ink);
+  transition:
+    background-color var(--sys-motion-moderate),
+    backdrop-filter var(--sys-motion-moderate),
+    border-color var(--sys-motion-moderate);
+  border-bottom: var(--ref-border-hair) solid transparent;
+}
+
+.site-header.is-scrolled:not(.is-open) {
+  background: var(--cmp-header-bg);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  border-bottom-color: var(--sys-color-line);
+}
+
+.site-header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sys-space-inline-md);
+  height: var(--sys-layout-header-height);
+  max-width: var(--sys-layout-container);
+  margin-inline: auto;
+  padding-inline: var(--sys-space-gutter);
+}
+
+/* Monogram */
+.site-header__mark {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.08em;
+  font-family: var(--sys-font-display);
+  font-style: italic;
+  font-size: var(--ref-size-xl);
+  line-height: 1;
+}
+
+.site-header__mark-o {
+  color: var(--sys-color-accent);
+  transition: transform var(--sys-motion-moderate);
+  display: inline-block;
+}
+
+.site-header__mark:hover .site-header__mark-o {
+  transform: rotate(-12deg) scale(1.08);
+}
+
+/* Navigation */
+.site-nav__list {
+  display: flex;
+  gap: var(--cmp-nav-gap);
+  list-style: none;
+  padding: 0;
+}
+
+.site-nav__link {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--ref-space-2);
+  padding-block: var(--ref-space-2);
+  font-family: var(--sys-font-display);
+  font-size: var(--ref-size-sm);
+  letter-spacing: var(--sys-tracking-nav);
+  text-transform: uppercase;
+}
+
+.site-nav__index {
+  display: none;
+}
+
+.site-nav__link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-bottom: var(--cmp-nav-underline);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform var(--sys-motion-moderate);
+}
+
+.site-nav__link:hover::after,
+.site-nav__link[aria-current="page"]::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* Tools */
+.site-header__tools {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--sys-space-inline-md);
+}
+
+.lang-switch {
+  display: flex;
+  align-items: center;
+  gap: var(--ref-space-2);
+  font-family: var(--sys-font-display);
+  font-size: var(--ref-size-sm);
+  letter-spacing: var(--sys-tracking-nav);
+  color: var(--sys-color-ink-subtle);
+}
+
+.lang-switch__btn {
+  padding-block: var(--ref-space-2);
+  color: var(--sys-color-ink-subtle);
+  transition: color var(--sys-motion-quick);
+}
+
+.lang-switch__btn:hover,
+.lang-switch__btn.is-active {
+  color: var(--sys-color-ink);
+}
+
+.lang-switch__btn.is-active {
+  text-decoration: underline;
+  text-underline-offset: 0.4em;
+  text-decoration-thickness: var(--ref-border-hair);
+}
+
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--sys-radius-pill);
+}
+
+.theme-toggle__dot {
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 50%;
+  border: var(--ref-border-hair) solid currentColor;
+  background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+  transition: transform var(--sys-motion-moderate);
+}
+
+.theme-toggle:hover .theme-toggle__dot {
+  transform: rotate(180deg);
+}
+
+.menu-toggle {
+  display: none;
+  font: var(--sys-type-label);
+  letter-spacing: var(--sys-tracking-label);
+  text-transform: uppercase;
+  padding-block: var(--ref-space-2);
+  min-width: 4.5em;
+  text-align: right;
+}
+
+/* ---------- Mobile ------------------------------------------------------- */
+
+@media (max-width: 899px) {
+  .menu-toggle {
+    display: inline-block;
+  }
+
+  .site-header__tools {
+    gap: var(--sys-space-inline-sm);
+  }
+
+  .site-nav {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    align-items: flex-end;
+    padding: calc(var(--sys-layout-header-height) + var(--ref-space-6)) var(--sys-space-gutter)
+      var(--ref-space-8);
+    background: var(--sys-color-surface);
+    clip-path: inset(0 0 100% 0);
+    visibility: hidden;
+    transition:
+      clip-path var(--sys-motion-reveal),
+      visibility 0s linear var(--ref-duration-slow);
+  }
+
+  .is-open .site-nav {
+    clip-path: inset(0 0 0 0);
+    visibility: visible;
+    transition:
+      clip-path var(--sys-motion-reveal),
+      visibility 0s;
+  }
+
+  .site-nav__list {
+    flex-direction: column;
+    gap: var(--ref-space-2);
+    width: 100%;
+  }
+
+  .site-nav__item {
+    border-top: var(--sys-border-hairline);
+    opacity: 0;
+    transform: translateY(1rem);
+    transition:
+      opacity var(--sys-motion-reveal),
+      transform var(--sys-motion-reveal);
+    transition-delay: calc(var(--i) * 60ms + 120ms);
+  }
+
+  .is-open .site-nav__item {
+    opacity: 1;
+    transform: none;
+  }
+
+  .site-nav__link {
+    display: flex;
+    width: 100%;
+    gap: var(--ref-space-4);
+    padding-block: var(--ref-space-3);
+    font-size: var(--ref-size-3xl);
+    font-style: italic;
+    letter-spacing: var(--sys-tracking-display);
+    text-transform: none;
+    line-height: 1;
+  }
+
+  .site-nav__link::after {
+    display: none;
+  }
+
+  .site-nav__link[aria-current="page"] {
+    color: var(--sys-color-accent);
+  }
+
+  .site-nav__index {
+    display: inline;
+    font: var(--sys-type-micro);
+    letter-spacing: var(--sys-tracking-label);
+    font-style: normal;
+    color: var(--sys-color-ink-subtle);
+  }
+}
+
+:root.is-menu-open {
+  overflow: hidden;
+}
+
+/* Over the split hero: invert against whatever is underneath (paper or plate). */
+.site-header.is-over-hero {
+  color: #fff;
+  mix-blend-mode: difference;
+}
+
+.site-header.is-over-hero .site-header__mark-o,
+.site-header.is-over-hero .lang-switch,
+.site-header.is-over-hero .lang-switch__btn {
+  color: #fff;
+}
+
+.site-header.is-over-hero .lang-switch__btn:not(.is-active) {
+  opacity: 0.6;
+}

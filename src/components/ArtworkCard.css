@@ -1,0 +1,65 @@
+.artwork-card__hit {
+  display: grid;
+  gap: var(--cmp-card-gap);
+  width: 100%;
+  text-align: left;
+}
+
+.artwork-card__frame {
+  overflow: hidden;
+  background: var(--cmp-artwork-bg);
+}
+
+.artwork-card__frame .artwork {
+  transition:
+    transform var(--sys-motion-reveal),
+    filter var(--sys-motion-reveal);
+}
+
+.artwork-card__hit:hover .artwork-card__frame .artwork,
+.artwork-card__hit:focus-visible .artwork-card__frame .artwork {
+  transform: scale(1.04);
+}
+
+.artwork-card__caption {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--ref-space-1) var(--ref-space-4);
+  align-items: baseline;
+}
+
+.artwork-card__title {
+  font: var(--sys-type-title);
+  font-style: italic;
+}
+
+.artwork-card__medium {
+  grid-column: 1 / -1;
+}
+
+.artwork-card__status {
+  grid-column: 1 / -1;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ref-space-2);
+  font: var(--sys-type-micro);
+  letter-spacing: var(--sys-tracking-label);
+  text-transform: uppercase;
+  color: var(--sys-color-ink-subtle);
+}
+
+.artwork-card__status::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  border: var(--ref-border-hair) solid currentColor;
+}
+
+.artwork-card__status.is-available {
+  color: var(--sys-color-accent);
+}
+
+.artwork-card__status.is-available::before {
+  background: currentColor;
+}

@@ -1,0 +1,111 @@
+.lightbox {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--cmp-lightbox-scrim);
+  color: var(--ref-paper-50);
+  overscroll-behavior: contain;
+}
+
+.lightbox::backdrop {
+  background: transparent;
+}
+
+.lightbox[open] {
+  animation: lightbox-in var(--sys-motion-moderate) both;
+}
+
+@keyframes lightbox-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.lightbox__inner {
+  min-height: 100%;
+  max-width: var(--sys-layout-container);
+  margin-inline: auto;
+  padding: var(--ref-space-8) var(--sys-space-gutter) var(--ref-space-6);
+  display: grid;
+  gap: var(--sys-space-stack-md);
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+}
+
+.lightbox__media {
+  max-height: 70svh;
+  aspect-ratio: 4 / 5;
+  justify-self: center;
+  width: min(100%, calc(70svh * 0.8));
+}
+
+.lightbox__media .artwork {
+  height: 100%;
+}
+
+.lightbox__info {
+  display: grid;
+  gap: var(--ref-space-4);
+  align-content: center;
+  justify-items: start;
+}
+
+.lightbox__info .t-micro,
+.lightbox__info .t-small {
+  color: var(--ref-stone-400);
+}
+
+.lightbox__meta {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--ref-space-2) var(--ref-space-5);
+  align-items: baseline;
+}
+
+.lightbox .button {
+  --cmp-button-bg: var(--ref-paper-50);
+  --cmp-button-ink: var(--ref-ink-950);
+  --cmp-button-bg-hover: var(--ref-oxblood-300);
+}
+
+.lightbox__controls {
+  display: flex;
+  align-items: center;
+  gap: var(--ref-space-4);
+}
+
+.lightbox__btn {
+  width: 3rem;
+  height: 3rem;
+  border: var(--ref-border-hair) solid color-mix(in oklab, var(--ref-paper-50) 35%, transparent);
+  border-radius: 50%;
+  font-size: var(--ref-size-lg);
+  transition:
+    background-color var(--sys-motion-quick),
+    color var(--sys-motion-quick);
+}
+
+.lightbox__btn:hover {
+  background: var(--ref-paper-50);
+  color: var(--ref-ink-950);
+}
+
+.lightbox__close {
+  margin-left: auto;
+  padding: var(--ref-space-3) 0;
+}
+
+@media (min-width: 900px) {
+  .lightbox__inner {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    column-gap: var(--sys-space-block);
+  }
+
+  .lightbox__controls {
+    grid-column: 1 / -1;
+  }
+}
