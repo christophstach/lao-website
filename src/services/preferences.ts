@@ -4,6 +4,7 @@ import { Context, Effect, Layer, Schema } from 'effect';
 import { PreferenceStorageError } from '../shared/errors';
 import {
   DEFAULT_LOCALE,
+  DARK_THEME,
   DEFAULT_THEME,
   LOCALE_COOKIE,
   THEME_COOKIE,
@@ -90,7 +91,7 @@ const PreferencesBrowserLive = Layer.succeed(PreferencesService, {
     };
   }),
   systemTheme: Effect.sync((): Theme =>
-    window.matchMedia('(prefers-color-scheme: dark)').matches ? 'stage' : DEFAULT_THEME,
+    window.matchMedia('(prefers-color-scheme: dark)').matches ? DARK_THEME : DEFAULT_THEME,
   ),
   saveLocale: (locale) => writeCookie(LOCALE_COOKIE, locale),
   saveTheme: (theme) => writeCookie(THEME_COOKIE, theme),

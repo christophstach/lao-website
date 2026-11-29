@@ -2,18 +2,20 @@ import { HydrationScript, getRequestEvent, isServer } from '@solidjs/web';
 import type { JSX } from '@solidjs/web';
 import { For } from 'solid-js';
 
+import { applyTheme, inlineScript, loadApp } from './inline-scripts';
 import { appRuntime } from './runtime/app-runtime';
 import { PreferencesService } from './services/preferences';
-import { loaderScript } from './shared/hydration';
-import { THEME_COOKIE } from './shared/preferences';
+import {
+  HYDRATED_ATTRIBUTE,
+  HYDRATION_TRIGGERS,
+  INTERACTED_ATTRIBUTE,
+  SUBMIT_WAIT_MS,
+} from './shared/hydration';
+import { DARK_THEME, DEFAULT_THEME, THEME_COOKIE } from './shared/preferences';
 
 import globalCss from './styles/global.css?inline';
 
-/**
- * Runs before first paint: a visitor without a theme cookie gets their system's color
- * scheme immediately, so a dark-mode visitor never sees a flash of the light theme.
- */
-const themeScript = `(function(){try{var m=document.cookie.match(/(?:^|; )${THEME_COOKIE}=([^;]*)/);var t=m&&m[1];if(t!=='gallery'&&t!=='stage'){t=matchMedia('(prefers-color-scheme: dark)').matches?'stage':'gallery';}document.documentElement.dataset.theme=t;}catch(e){}})();`;
+const themeScript = inlineScript(applyTheme, THEME_COOKIE, DEFAULT_THEME, DARK_THEME);
 
 const PRELOADED_FONTS = [
   '/fonts/cormorant-garamond-latin.woff2',
@@ -60,10 +62,21 @@ export default function Document(props: DocumentProps) {
         </For>
         {/* All styles inline (about 6 KB compressed): first paint needs no further request. */}
         <style innerHTML={globalCss} />
+        {/* Before first paint: the system theme for visitors without a theme cookie. */}
         <script nonce={scriptNonce()} innerHTML={themeScript} />
         <HydrationScript />
         {/* Loads the app after the page, or at the first interaction (shared/hydration.ts). */}
-        <script nonce={scriptNonce()} innerHTML={loaderScript(props.clientEntry)} />
+        <script
+          nonce={scriptNonce()}
+          innerHTML={inlineScript(
+            loadApp,
+            props.clientEntry,
+            HYDRATION_TRIGGERS,
+            INTERACTED_ATTRIBUTE,
+            HYDRATED_ATTRIBUTE,
+            SUBMIT_WAIT_MS,
+          )}
+        />
       </head>
       <body>{props.children}</body>
     </html>

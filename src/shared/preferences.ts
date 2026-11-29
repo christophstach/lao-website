@@ -5,7 +5,7 @@ import { LocaleSchema, ThemeSchema, type Locale, type Theme } from './schemas';
 /**
  * Locale and theme live in cookies (not localStorage) so the server can render the
  * visitor's language and theme, and the client hydrates with the same values.
- * The inline script in `Document.tsx` reads `THEME_COOKIE` too — keep the names in sync.
+ * The inline theme script (`applyTheme`, src/inline-scripts.ts) receives `THEME_COOKIE` as an argument.
  */
 export const LOCALE_COOKIE = 'lao_locale';
 export const THEME_COOKIE = 'lao_theme';
@@ -14,6 +14,9 @@ const ONE_YEAR_SECONDS = 60 * 60 * 24 * 365;
 
 /** Theme rendered when the visitor has not chosen one (the client may switch to the system theme). */
 export const DEFAULT_THEME: Theme = 'gallery';
+
+/** Theme for visitors whose system prefers a dark color scheme (and who chose none). */
+export const DARK_THEME: Theme = 'stage';
 
 /** Browser UI color (`<meta name="theme-color">`) per theme: each theme's `--color-bg`. */
 export const THEME_COLOR: Readonly<Record<Theme, string>> = {

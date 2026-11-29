@@ -53,9 +53,12 @@ the same markup. Locale- and theme-dependent head tags (title, description, Open
 `theme-color`) are set in `App.tsx` with `useHead` from `@solidjs/web` — never hard-code them in `Document`.
 `src/server/middleware.ts` (`start.middleware`) sets a per-request CSP nonce (`event.nonce`) and security
 headers on every Worker response; any inline `<script>` must carry that nonce (see `scriptNonce` in
-`Document.tsx`) or the browser blocks it.
+`Document.tsx`) or the browser blocks it. The inline scripts are typed functions in
+`src/inline-scripts.ts` (`applyTheme`, `loadApp`), rendered by `inlineScript(fn, ...jsonArgs)` as their
+source plus JSON arguments: never write JavaScript in strings. They must use only their parameters and
+browser globals; `tests/unit/inline-scripts.test.ts` runs them in an empty sandbox with a fake DOM.
 **Loading and hydration** (`src/shared/hydration.ts`): authored entries get no client script injected;
-`Document.tsx` writes a nonce'd loader (`loaderScript(context.clientEntry)`) that adds the client entry
+`Document.tsx` writes a nonce'd loader (`loadApp` with `context.clientEntry`) that adds the client entry
 after `load`, or at once on an earlier `click`/`keydown`/`focusin`/`input`, which it marks as
 `<html data-interacted>`. The client entry waits for that first interaction (captured on `window`, so the
 very event reaches the hydrated page), calls `hydrate()`, then sets `<html data-hydrated>`.
