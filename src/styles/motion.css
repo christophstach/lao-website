@@ -1,0 +1,42 @@
+/*
+ * Shared motion: keyframes used by component styles, and the page-level view transition.
+ *
+ * Every entrance/reveal animation uses `animation-fill-mode: backwards`: its last keyframe is the
+ * element's natural style, so once it ends nothing lingers (hover transforms keep working), and
+ * under `prefers-reduced-motion: reduce` component files don't attach these animations at all —
+ * content is never left hidden. They animate `translate`/`scale`, not `transform`, so they don't
+ * clash with hover transforms either.
+ */
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    translate: 0 var(--rise-distance);
+  }
+}
+
+/* The hero photograph: a curtain rising from the stage floor. */
+@keyframes curtain-up {
+  from {
+    clip-path: inset(100% 0 0 0);
+    scale: 1.08;
+  }
+  to {
+    clip-path: inset(0);
+    scale: 1;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/*
+ * View transitions (the discipline filter, `startViewTransition`): the rest of the page only
+ * cross-fades briefly; the works themselves are styled in works.css.
+ */
+::view-transition-group(root) {
+  animation-duration: var(--duration-fast);
+}

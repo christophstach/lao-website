@@ -57,5 +57,7 @@
     --duration-fast: 0ms;
     --duration-base: 0ms;
     --duration-slow: 0ms;
+    --duration-entrance: 0ms;
+    --stagger: 0ms;
   }
 }

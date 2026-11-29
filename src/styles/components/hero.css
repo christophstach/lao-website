@@ -112,3 +112,42 @@
     grid-template-columns: 1fr;
   }
 }
+
+/*
+ * Entrance on first paint (CSS only, so it runs before hydration and nothing restarts after):
+ * the text rises in one line after another, the photograph is revealed like a curtain going up.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .hero__eyebrow,
+  .hero__title,
+  .hero__subtitle,
+  .hero__links {
+    animation: rise-in var(--duration-entrance) var(--ease-adagio) backwards;
+  }
+
+  .hero__title {
+    animation-delay: var(--stagger);
+  }
+
+  .hero__subtitle {
+    animation-delay: calc(var(--stagger) * 2);
+  }
+
+  .hero__links {
+    animation-delay: calc(var(--stagger) * 3);
+  }
+
+  .hero__plate {
+    animation: fade-in var(--duration-base) var(--ease-allegro) backwards;
+  }
+
+  .hero__plate img {
+    animation: curtain-up calc(var(--duration-entrance) * 1.3) var(--ease-adagio) var(--stagger)
+      backwards;
+  }
+
+  .hero__caption {
+    animation: fade-in var(--duration-base) var(--ease-allegro)
+      calc(var(--stagger) * 2 + var(--duration-entrance)) backwards;
+  }
+}

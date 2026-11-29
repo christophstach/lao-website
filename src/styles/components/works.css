@@ -84,3 +84,22 @@
     transform: none;
   }
 }
+
+/*
+ * Filtering (MovementSection wraps the change in `startViewTransition`): each card carries its own
+ * `view-transition-name` (inline, from the work id) and this class, so cards that stay glide to
+ * their new place while the others fade out or in.
+ */
+.work-card {
+  view-transition-class: work-card;
+}
+
+::view-transition-group(*.work-card) {
+  animation-duration: var(--duration-slow);
+  animation-timing-function: var(--ease-adagio);
+}
+
+::view-transition-old(*.work-card),
+::view-transition-new(*.work-card) {
+  animation-duration: var(--duration-base);
+}

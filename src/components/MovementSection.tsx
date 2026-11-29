@@ -2,6 +2,7 @@ import { For } from 'solid-js';
 
 import type { Discipline } from '../shared/schemas';
 import { usePortfolioStore } from '../store/portfolio-store';
+import { withViewTransition } from './view-transition';
 
 const DISCIPLINES: ReadonlyArray<Discipline> = [
   'all',
@@ -32,7 +33,11 @@ export function MovementSection() {
                 type="button"
                 class="filter-btn"
                 aria-pressed={store.discipline() === item ? 'true' : 'false'}
-                onClick={() => store.setDiscipline(item)}
+                onClick={() => {
+                  if (store.discipline() !== item) {
+                    withViewTransition(() => store.setDiscipline(item));
+                  }
+                }}
               >
                 {store.copy().filters[item]}
               </button>
@@ -43,7 +48,7 @@ export function MovementSection() {
         <div class="works-grid" aria-live="polite">
           <For each={store.filteredWorks()}>
             {(work) => (
-              <article class="work-card">
+              <article class="work-card" style={{ 'view-transition-name': `work-${work.id}` }}>
                 <button
                   type="button"
                   class={['work-card__media', { 'work-card__media--portrait': work.portrait }]}

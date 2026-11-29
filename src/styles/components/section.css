@@ -38,3 +38,26 @@
   font-size: var(--text-sm);
   color: var(--color-ink-muted);
 }
+
+/*
+ * Scroll reveal: content rises in as it enters the viewport, driven by a scroll timeline (no
+ * script). Browsers without `animation-timeline` show everything as is. Already-visible content
+ * is past the range and shows unchanged; the contact form is left alone on purpose.
+ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .section__header,
+    .work-card,
+    .gallery-feature,
+    .practice-card,
+    .archive-list__row,
+    .statement-quote {
+      animation-name: rise-in;
+      animation-duration: auto;
+      animation-timing-function: var(--ease-adagio);
+      animation-fill-mode: backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
+}
