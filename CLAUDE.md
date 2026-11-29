@@ -62,6 +62,8 @@ means only `/api/*` executes it — everything else is served from assets (free,
 Workers quota). The D1 database `Inquiries` is bound as `env.DB`; `migrations/*.sql` apply in numeric order
 on deploy and on `alchemy dev`. The Worker validates, checks `Origin`, caps body size, drops honeypot
 (`website` field) submissions, rate-limits per SHA-256 IP hash, and inserts into `inquiries`.
+Worker name comes from the stage (`workerName` in `alchemy.run.ts`): `lao` for `prod`
+(https://lao.christophstach.workers.dev), `lao-<stage>` otherwise; each stage also gets its own D1 database.
 State store: `Cloudflare.state()` for deploys, local `.alchemy/` under `alchemy dev` (chosen via
 `Alchemy.ALCHEMY_DEV`). Constraint from the owner: **only Cloudflare free-tier features** (no Logpush,
 no paid limits/placement; workers.dev URL).

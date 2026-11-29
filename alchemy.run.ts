@@ -29,17 +29,39 @@ export const Inquiries = Cloudflare.D1.Database('Inquiries', {
   migrations: './migrations',
 });
 
-export const Website = Cloudflare.Website.Vite('Website', {
-  // Fixed Worker name → https://lao.<account subdomain>.workers.dev
-  name: 'lao',
-  main: './worker/index.ts',
-  assets: {
-    notFoundHandling: 'single-page-application',
-    runWorkerFirst: ['/api/*'],
-  },
-  env: { DB: Inquiries },
-  logpush: false,
-});
+/** Name of the production stage; every other stage gets its own suffixed Worker. */
+const PRODUCTION_STAGE = 'prod';
+
+/**
+ * Worker name per stage: `lao` in production (https://lao.<subdomain>.workers.dev),
+ * `lao-<stage>` otherwise, so stages never collide. Worker names become DNS labels on
+ * workers.dev: lowercase letters, digits and dashes, at most 63 characters.
+ */
+export const workerName = (stage: string) => {
+  if (stage === PRODUCTION_STAGE) return 'lao';
+  const suffix = stage
+    .toLowerCase()
+    .replaceAll(/[^a-z0-9-]+/g, '-')
+    .replaceAll(/^-+|-+$/g, '');
+  return `lao-${suffix || 'stage'}`.slice(0, 63).replace(/-+$/, '');
+};
+
+export const Website = Cloudflare.Website.Vite(
+  'Website',
+  Effect.gen(function* () {
+    const stage = yield* Alchemy.Stage;
+    return {
+      name: workerName(stage),
+      main: './worker/index.ts',
+      assets: {
+        notFoundHandling: 'single-page-application' as const,
+        runWorkerFirst: ['/api/*'],
+      },
+      env: { DB: Inquiries },
+      logpush: false,
+    };
+  }),
+);
 
 /** The Cloudflare account this site deploys to; pinned so a deploy can never land elsewhere. */
 const ACCOUNT_ID = '5f9fe665ad1da184809eb9942daa7078';
