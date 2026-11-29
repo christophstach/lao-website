@@ -1,5 +1,5 @@
-import { Exit } from 'effect';
-import { createMemo, createSignal, For, Show } from 'solid-js';
+import { Cause, Effect, Exit, Match } from 'effect';
+import { createMemo, createSignal, For, onSettled, Show } from 'solid-js';
 
 import { CONTACT } from '../domain/content';
 import type { InquiryError } from '../domain/errors';
@@ -8,15 +8,27 @@ import { appRuntime } from '../runtime/app-runtime';
 import { usePortfolioStore } from '../runtime/state';
 import { InquiryService, isFieldValid } from '../services/inquiry';
 
+/** Which `errors` message a failed submission shows. */
+type FailureMessage = 'network' | 'timeout' | 'rateLimited' | 'rejected';
+
 type Status =
   | { readonly kind: 'idle' }
   | { readonly kind: 'sending' }
   | { readonly kind: 'sent'; readonly receipt: InquiryReceipt }
-  | {
-      readonly kind: 'failed';
-      readonly error: Exclude<InquiryError['_tag'], 'InquiryValidationError'>;
-      readonly status?: number;
-    };
+  | { readonly kind: 'invalid'; readonly fields: ReadonlyArray<InquiryField> }
+  | { readonly kind: 'failed'; readonly message: FailureMessage };
+
+/** Every service error mapped to what the form shows; `Match` checks no tag is left out. */
+const statusFor = (error: InquiryError): Status =>
+  Match.valueTags(error, {
+    InquiryValidationError: ({ fields }): Status => ({ kind: 'invalid', fields }),
+    InquiryNetworkError: (): Status => ({ kind: 'failed', message: 'network' }),
+    InquiryTimeoutError: (): Status => ({ kind: 'failed', message: 'timeout' }),
+    InquiryRejectedError: ({ reason }): Status => ({
+      kind: 'failed',
+      message: reason === 'rate_limited' ? 'rateLimited' : 'rejected',
+    }),
+  });
 
 const CATEGORIES: ReadonlyArray<InquiryCategory> = [
   'performance',
@@ -29,6 +41,10 @@ export function ContactSection() {
   const store = usePortfolioStore();
   const [invalid, setInvalid] = createSignal<ReadonlyArray<InquiryField>>([]);
   const [status, setStatus] = createSignal<Status>({ kind: 'idle' });
+
+  /** The submission in flight; aborted (its fiber interrupted) when the section unmounts. */
+  let inFlight: AbortController | undefined;
+  onSettled(() => () => inFlight?.abort());
 
   const t = () => store.copy().sections.contact;
   const isInvalid = (field: InquiryField) => invalid().includes(field);
@@ -52,6 +68,8 @@ export function ContactSection() {
     };
 
     setStatus({ kind: 'sending' });
+    const controller = new AbortController();
+    inFlight = controller;
     const exit = await appRuntime.runPromiseExit(
       InquiryService.use((service) =>
         service.submit({
@@ -61,31 +79,36 @@ export function ContactSection() {
           message: text('message'),
           website: text('website'),
         }),
+      ).pipe(
+        Effect.match({
+          onSuccess: (receipt): Status => ({ kind: 'sent', receipt }),
+          onFailure: statusFor,
+        }),
       ),
+      { signal: controller.signal },
     );
+    if (inFlight === controller) inFlight = undefined;
 
-    if (Exit.isSuccess(exit)) {
-      setInvalid([]);
-      setStatus({ kind: 'sent', receipt: exit.value });
-      form.reset();
+    // Typed errors are all handled above: a failed exit is an interruption (the section was
+    // removed, nothing to show) or a defect (a bug).
+    if (Exit.isFailure(exit)) {
+      if (Cause.hasInterruptsOnly(exit.cause)) return;
+      console.error('Inquiry submission crashed', Cause.pretty(exit.cause));
+      setStatus({ kind: 'failed', message: 'rejected' });
       return;
     }
 
-    const failure = exit.cause.reasons.find((reason) => reason._tag === 'Fail');
-    const error = failure?._tag === 'Fail' ? failure.error : undefined;
-    if (error?._tag === 'InquiryValidationError') {
-      setInvalid(error.fields);
-      setStatus({ kind: 'idle' });
-      const first = error.fields[0];
+    const next = exit.value;
+    if (next.kind === 'sent') {
+      setInvalid([]);
+      form.reset();
+    } else if (next.kind === 'invalid') {
+      setInvalid(next.fields);
+      const first = next.fields[0];
       const field = first === undefined ? null : form.elements.namedItem(first);
       if (field instanceof HTMLElement) field.focus();
-      return;
     }
-    setStatus({
-      kind: 'failed',
-      error: error?._tag ?? 'InquiryNetworkError',
-      ...(error?._tag === 'InquiryRejectedError' ? { status: error.status } : {}),
-    });
+    setStatus(next);
   };
 
   /** Narrowed views of the status, so the template needs no casts. */
@@ -97,13 +120,6 @@ export function ContactSection() {
     const current = status();
     return current.kind === 'failed' ? current : undefined;
   });
-
-  const failureMessage = (failure: Extract<Status, { kind: 'failed' }>) => {
-    const errors = t().errors;
-    if (failure.error === 'InquiryTimeoutError') return errors.timeout;
-    if (failure.error === 'InquiryNetworkError') return errors.network;
-    return failure.status === 429 ? errors.rateLimited : errors.rejected;
-  };
 
   return (
     <section id="contact" class="section">
@@ -241,7 +257,9 @@ export function ContactSection() {
               </Show>
               <Show when={failed()}>
                 {(failure) => (
-                  <div class="form-feedback form-feedback--error">{failureMessage(failure())}</div>
+                  <div class="form-feedback form-feedback--error">
+                    {t().errors[failure().message]}
+                  </div>
                 )}
               </Show>
             </div>

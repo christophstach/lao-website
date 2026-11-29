@@ -64,24 +64,24 @@ export const InquiryCategorySchema = Schema.Literals([
 ]);
 export type InquiryCategory = typeof InquiryCategorySchema.Type;
 
+/**
+ * The form fields. Text fields decode with `Schema.Trim`: surrounding whitespace is removed
+ * first, then the checks run on the trimmed text — the same on the browser and the Worker.
+ */
 export const inquiryFields = {
-  name: Schema.String.check(Schema.isTrimmed(), Schema.isMinLength(2), Schema.isMaxLength(120)),
-  email: Schema.String.check(
-    Schema.isTrimmed(),
+  name: Schema.Trim.check(Schema.isMinLength(2), Schema.isMaxLength(120)),
+  email: Schema.Trim.check(
     Schema.isMaxLength(254),
     Schema.isPattern(/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/),
   ),
   category: InquiryCategorySchema,
-  message: Schema.String.check(
-    Schema.isTrimmed(),
-    Schema.isMinLength(10),
-    Schema.isMaxLength(5000),
-  ),
+  message: Schema.Trim.check(Schema.isMinLength(10), Schema.isMaxLength(5000)),
 } as const;
 
 export const InquiryInputSchema = Schema.Struct(inquiryFields);
 export type InquiryInput = typeof InquiryInputSchema.Type;
-export type InquiryField = 'name' | 'email' | 'message';
+/** The text fields the form can flag (the category is a select and cannot be invalid). */
+export type InquiryField = Exclude<keyof typeof inquiryFields, 'category'>;
 
 /** What the browser POSTs: the inquiry plus a honeypot field bots tend to fill. */
 export const InquiryRequestSchema = Schema.Struct({
@@ -92,12 +92,16 @@ export type InquiryRequest = typeof InquiryRequestSchema.Type;
 
 export const InquiryReceiptSchema = Schema.Struct({
   referenceId: Schema.NonEmptyString,
-  receivedAt: Schema.NonEmptyString,
+  /** ISO 8601 on the wire, a `DateTime.Utc` once decoded. */
+  receivedAt: Schema.DateTimeUtcFromString,
   category: InquiryCategorySchema,
 });
 export type InquiryReceipt = typeof InquiryReceiptSchema.Type;
 
-/** What the `submitInquiry` server function returns. Decoded on the client, never trusted. */
+/**
+ * What the `submitInquiry` server function returns, in its encoded (wire) form. The Worker encodes
+ * it with this schema; the client decodes it, never trusts it.
+ */
 export const InquiryFailureCodeSchema = Schema.Literals(['invalid', 'rate_limited', 'unavailable']);
 export type InquiryFailureCode = typeof InquiryFailureCodeSchema.Type;
 
@@ -106,3 +110,4 @@ export const InquiryResultSchema = Schema.Union([
   Schema.Struct({ ok: Schema.Literal(false), error: InquiryFailureCodeSchema }),
 ]);
 export type InquiryResult = typeof InquiryResultSchema.Type;
+export type InquiryResultEncoded = typeof InquiryResultSchema.Encoded;

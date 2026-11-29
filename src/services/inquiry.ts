@@ -1,4 +1,4 @@
-import { Context, Effect, Layer, Schedule, Schema } from 'effect';
+import { Context, Effect, Layer, Option, Schedule, Schema, SchemaIssue } from 'effect';
 
 import {
   InquiryNetworkError,
@@ -33,31 +33,28 @@ export class InquiryService extends Context.Service<InquiryService, InquiryServi
   'lao/InquiryService',
 ) {}
 
-const textFields: ReadonlyArray<InquiryField> = ['name', 'email', 'message'];
-
 export const isFieldValid = (field: InquiryField, value: string) =>
-  Schema.is(inquiryFields[field])(value.trim());
+  Option.isSome(Schema.decodeOption(inquiryFields[field])(value));
 
-/** Validate every field at once, so the form can flag all problems together. */
+const isInquiryField = (key: unknown): key is InquiryField =>
+  key === 'name' || key === 'email' || key === 'message';
+
+const formatIssues = SchemaIssue.makeFormatterStandardSchemaV1();
+
+/** The form fields an issue points at, in form order, each once. */
+const invalidFields = (issue: SchemaIssue.Issue): ReadonlyArray<InquiryField> => [
+  ...new Set(
+    formatIssues(issue)
+      .issues.map(({ path }) => path?.[0])
+      .filter(isInquiryField),
+  ),
+];
+
+/** Decode (and trim) every field at once, so the form can flag all problems together. */
 const validate = (input: InquiryFormInput) =>
-  Effect.gen(function* () {
-    const normalized = {
-      name: input.name.trim(),
-      email: input.email.trim(),
-      category: input.category,
-      message: input.message.trim(),
-    };
-    const invalid = textFields.filter(
-      (field) => !Schema.is(inquiryFields[field])(normalized[field]),
-    );
-    if (invalid.length > 0) return yield* new InquiryValidationError({ fields: invalid });
-    return yield* Schema.decodeUnknownEffect(InquiryInputSchema)(normalized).pipe(
-      Effect.mapError(() => new InquiryValidationError({ fields: [] })),
-    );
-  });
-
-/** HTTP-like status for each server-side failure, used to pick the message to show. */
-const failureStatus = { invalid: 422, rate_limited: 429, unavailable: 503 } as const;
+  Schema.decodeUnknownEffect(InquiryInputSchema)(input, { errors: 'all' }).pipe(
+    Effect.mapError((error) => new InquiryValidationError({ fields: invalidFields(error.issue) })),
+  );
 
 /** Calls the `submitInquiry` server function and checks its answer against the schema. */
 const send = (body: unknown) =>
@@ -68,31 +65,31 @@ const send = (body: unknown) =>
   }).pipe(
     Effect.flatMap((answer) =>
       Schema.decodeUnknownEffect(InquiryResultSchema)(answer).pipe(
-        Effect.mapError(() => new InquiryRejectedError({ status: 502 })),
+        Effect.mapError(() => new InquiryRejectedError({ reason: 'malformed' })),
       ),
     ),
     Effect.flatMap((result) =>
       result.ok
         ? Effect.succeed(result.receipt)
-        : Effect.fail(new InquiryRejectedError({ status: failureStatus[result.error] })),
+        : Effect.fail(new InquiryRejectedError({ reason: result.error })),
     ),
   );
 
 export const InquiryLive = Layer.succeed(InquiryService, {
-  submit: (input) =>
-    Effect.gen(function* () {
-      const inquiry = yield* validate(input);
-      return yield* send({ ...inquiry, website: input.website ?? '' }).pipe(
-        // Retry only transient connection failures — never a server rejection.
-        Effect.retry({
-          schedule: Schedule.exponential('400 millis'),
-          times: 2,
-          while: (error) => error._tag === 'InquiryNetworkError',
-        }),
-        Effect.timeoutOrElse({
-          duration: '15 seconds',
-          orElse: () => Effect.fail(new InquiryTimeoutError()),
-        }),
-      );
-    }),
+  submit: Effect.fn('InquiryService.submit')(function* (input: InquiryFormInput) {
+    const inquiry = yield* validate(input);
+    // The server decodes it again with the same schema: the browser's check is a courtesy.
+    return yield* send({ ...inquiry, website: input.website ?? '' }).pipe(
+      // Retry only transient connection failures — never a server rejection.
+      Effect.retry({
+        schedule: Schedule.exponential('400 millis').pipe(Schedule.jittered),
+        times: 2,
+        while: (error) => error._tag === 'InquiryNetworkError',
+      }),
+      Effect.timeoutOrElse({
+        duration: '15 seconds',
+        orElse: () => Effect.fail(new InquiryTimeoutError()),
+      }),
+    );
+  }),
 });

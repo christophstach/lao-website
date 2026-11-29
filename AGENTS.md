@@ -16,6 +16,7 @@ npm run dev              # Vite SSR in Node: pages work, the contact form answer
 npm run dev:cf           # full stack via `alchemy dev`: SSR + server functions in workerd + local email simulator (mail → `.alchemy/local/email/*.eml`) at http://localhost:1337, no login
 npm run build
 npm run check            # typecheck (3 projects) + oxlint + oxfmt --check — what CI runs first
+npm test                 # Vitest unit tests (tests/unit): server inquiry flow + client service, via test layers
 npm run test:a11y        # Playwright + axe against `alchemy dev` on :1337 (reuses a running one locally)
 npm run test:a11y -- -g "stage theme, es"      # single test / describe block by title (also "language URLs")
 npm run test:a11y -- --project=desktop         # one viewport (projects: desktop, mobile)
@@ -30,7 +31,7 @@ npm run plan | deploy | destroy                # Alchemy; needs `npx alchemy pro
 - `npx tsc --version` must show `+effect-tsgo`; if not, re-run `npm install` (the patch was lost).
 - Playwright: on a fresh machine run `npx playwright install chromium`, or set `PW_CHROMIUM_PATH` to an
   existing Chromium executable.
-- CI: `.github/workflows/checks.yml` runs `npm ci`, `npm run check`, `npm run test:a11y` on every push/PR;
+- CI: `.github/workflows/checks.yml` runs `npm ci`, `npm run check`, `npm test`, `npm run test:a11y` on every push/PR;
   its `deploy` job then deploys stage `prod` from `main` (secret `CLOUDFLARE_API_TOKEN`, repository variables
   `INQUIRY_TO_EMAIL` / `INQUIRY_FROM_EMAIL`). Deploying from a
   sandboxed agent session whose proxy injects the Cloudflare token (e.g. Claude Code on the web) fails at
@@ -88,24 +89,32 @@ the server and `location`/`document.cookie` (+ `<html lang>`) on the client, so 
 are written only on an explicit choice; without a theme cookie the client switches to the system theme in
 `onSettled`, and the inline script in `Document.tsx` (which hard-codes the cookie name) paints it first.
 
-**Effect services.** `runtime/app-runtime.ts` builds a `ManagedRuntime` from `PreferencesLive` and
-`InquiryLive` (contact form client). Services use Effect 4's
-`Context.Service<Self, Api>()('id')` + `Layer.succeed`, and are called via `Service.use(...)` through
-`appRuntime.runSync` / `runPromiseExit`. Errors are `Data.TaggedError`s in `domain/errors.ts`; the
-contact form inspects `exit.cause.reasons` to tell validation failures (per-field) from network/server ones.
+**Effect services.** `runtime/app-runtime.ts` builds the browser/SSR `ManagedRuntime` from `PreferencesLive`
+and `InquiryLive` (contact form client); `server/runtime.ts` builds the Worker's from `InquiryServicesLive`
+(`InquiryMailer`, `InquiryRateLimiter` in `server/inquiry-services.ts`, made from the Cloudflare bindings once
+per isolate). Services use Effect 4's `Context.Service<Self, Api>()('id')` + `Layer`, are called via
+`Service.use(...)`, and multi-step operations are `Effect.fn('name')(function* …)`. Errors are
+`Data.TaggedError`s in `domain/errors.ts`. The contact form turns every typed error into a UI status inside
+Effect (`Effect.match` + `Match.valueTags`, exhaustive), so a failed `Exit` there is only an interruption
+(unmount → `AbortSignal`) or a defect. Logging goes through `Effect.log*`, time through `DateTime.now`.
+Unit tests (`tests/unit`, Vitest) swap the live layers for test layers (`Layer.succeed`); `server-only`
+is aliased to a stub there.
 
 **Contact form = server function.** `src/server/submit-inquiry.ts` (`"use server"`, async exports only)
 is called from `services/inquiry.ts`; the plugin compiles it to an RPC to `/_server` (same-origin
 protected by `@solidjs/web`). It reads the request (IP, language) via `getRequestEvent()` before any
-await and delegates to `src/server/inquiries.ts` (`import 'server-only'`): decode with the shared
-`InquiryRequestSchema`, honeypot (`website`), per-IP rate limit (`env.INQUIRY_RATE_LIMIT`, Rate Limiting
+await and runs `handleInquiry` from `src/server/inquiries.ts` (`import 'server-only'`): decode with the
+shared `InquiryRequestSchema` (text fields are `Schema.Trim` + checks, so both sides trim the same way;
+the browser decodes with `errors: 'all'` to flag every invalid field), honeypot (`website`), per-IP rate limit (`env.INQUIRY_RATE_LIMIT`, Rate Limiting
 binding, 3/minute), then a raw MIME mail built by `src/server/inquiry-mail.ts` (labels from
 `UI_COPY.es`, user input only as RFC 2047 encoded-words or a strictly checked Reply-To) sent with
 `env.INQUIRY_EMAIL.send(new EmailMessage(…))` (`send_email` binding, Email Routing) from
-`env.INQUIRY_FROM` to `env.INQUIRY_TO`. Nothing is stored. Bindings come from
+`env.INQUIRY_FROM` to `env.INQUIRY_TO` — both behind the `InquiryRateLimiter` / `InquiryMailer` services.
+Nothing is stored. Bindings come from
 `await import('cloudflare:workers')` / `'cloudflare:email'` (externalized in `vite.config.ts`); outside
 workerd they are missing and the function returns `{ ok: false, error: 'unavailable' }`. The result is an
-`InquiryResultSchema` union the client decodes, never trusts. `src/domain/schemas.ts` must stay free
+`InquiryResultSchema` union the Worker encodes (`receivedAt` is a `DateTime.Utc`, ISO string on the
+wire) and the client decodes, never trusts. `src/domain/schemas.ts` must stay free
 of DOM/Node imports since both sides use it.
 
 **Cloudflare (`alchemy.run.ts`).** `Cloudflare.Website.Vite` builds both Vite environments and deploys a

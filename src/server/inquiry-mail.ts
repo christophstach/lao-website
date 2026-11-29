@@ -1,4 +1,6 @@
 import 'server-only';
+import { DateTime } from 'effect';
+
 import { UI_COPY } from '../domain/content';
 import type { InquiryReceipt, InquiryRequest } from '../domain/schemas';
 
@@ -72,7 +74,7 @@ export const buildInquiryMail = (options: {
     inquiry.message,
     '',
     '—',
-    `Ref. ${receipt.referenceId} · ${receipt.receivedAt}`,
+    `Ref. ${receipt.referenceId} · ${DateTime.formatIso(receipt.receivedAt)}`,
     ...(locale === null ? [] : [`Accept-Language: ${locale}`]),
   ].join('\n');
 
@@ -81,7 +83,7 @@ export const buildInquiryMail = (options: {
     `To: <${to}>`,
     ...(replyTo === undefined ? [] : [replyTo]),
     `Subject: ${encodeWords(`[La O] ${category} — ${inquiry.name}`)}`,
-    `Date: ${new Date(receipt.receivedAt).toUTCString()}`,
+    `Date: ${DateTime.toDateUtc(receipt.receivedAt).toUTCString()}`,
     `Message-ID: <${receipt.referenceId}.${crypto.randomUUID()}@${domainOf(from)}>`,
     'MIME-Version: 1.0',
     'Content-Type: text/plain; charset=UTF-8',

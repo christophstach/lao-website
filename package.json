@@ -19,7 +19,8 @@
     "deploy": "alchemy deploy --stage prod",
     "destroy": "alchemy destroy --stage prod",
     "test:a11y": "playwright test -c tests/playwright.config.ts",
-    "prepare": "effect-tsgo patch --typescript --oxlint"
+    "prepare": "effect-tsgo patch --typescript --oxlint",
+    "test": "vitest run -c tests/vitest.config.ts"
   },
   "dependencies": {
     "@solidjs/router": "^2.0.1",
@@ -42,7 +43,8 @@
     "oxlint": "1.95.0",
     "oxlint-tsgolint": "7.0.2009",
     "typescript": "^7.0.2",
-    "vite": "^8.4.0"
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=24.11.1"

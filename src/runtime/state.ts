@@ -74,7 +74,7 @@ export function createPortfolioStore() {
   });
 
   const save = (effect: Effect.Effect<void, PreferenceStorageError, PreferencesService>) =>
-    void appRuntime.runPromise(effect.pipe(Effect.ignore));
+    void appRuntime.runPromise(effect.pipe(Effect.ignore({ log: true })));
 
   // Lock page scroll while a full-screen overlay is open.
   createEffect(

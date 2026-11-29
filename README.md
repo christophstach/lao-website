@@ -38,6 +38,7 @@ npm run check      # typecheck (site, tests, infra) + oxlint + oxfmt --check
 npm run lint:fix
 npm run format
 npm run build
+npm test           # unit tests (Vitest)
 npm run test:a11y  # accessibility tests in a real browser (see below)
 ```
 

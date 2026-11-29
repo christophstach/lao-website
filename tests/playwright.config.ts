@@ -5,6 +5,8 @@ const PORT = 1337;
 
 export default defineConfig({
   testDir: '.',
+  // Unit tests (Vitest) live in tests/unit.
+  testIgnore: 'unit/**',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   reporter: process.env.CI ? 'github' : 'list',
