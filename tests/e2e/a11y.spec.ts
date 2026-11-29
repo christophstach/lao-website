@@ -124,6 +124,10 @@ test.describe('language URLs', () => {
   test('switching language is a client-side navigation to the other URL', async ({ page }) => {
     await open(page, 'gallery', 'es');
     await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+    // The app loads after the page and hydrates on the first interaction (src/shared/hydration.ts);
+    // until then a language link is a plain link. Interact once and wait for the app.
+    await page.keyboard.press('Shift');
+    await expect(page.locator('html')).toHaveAttribute('data-hydrated', '');
     // Survives only if the page is not reloaded.
     await page.evaluate(() => document.documentElement.setAttribute('data-test-mark', 'kept'));
 

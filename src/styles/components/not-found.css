@@ -8,3 +8,11 @@
   gap: var(--space-6);
   justify-items: start;
 }
+
+/* Production render failure (components/AppErrorBoundary.tsx). */
+.render-error {
+  margin: 0;
+  padding: var(--space-12) var(--gutter);
+  text-align: center;
+  font-size: var(--text-lg);
+}

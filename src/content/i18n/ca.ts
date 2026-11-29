@@ -35,6 +35,7 @@ export const ca: UiCopy = {
     tagline: "Ballet · Dansa Contemporània · Art Visual · Galeria d'Art",
     top: 'Amunt ↑',
   },
+  renderError: 'Alguna cosa ha fallat. Torna a carregar la pàgina.',
   notFound: {
     title: 'Pàgina no trobada — María de la O (La O)',
     heading: 'Pàgina no trobada',

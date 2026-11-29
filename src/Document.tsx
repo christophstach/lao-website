@@ -4,6 +4,7 @@ import { For } from 'solid-js';
 
 import { appRuntime } from './runtime/app-runtime';
 import { PreferencesService } from './services/preferences';
+import { loaderScript } from './shared/hydration';
 import { THEME_COOKIE } from './shared/preferences';
 
 import globalCss from './styles/global.css?inline';
@@ -31,13 +32,9 @@ const scriptNonce = () => {
   return nonce?.script || undefined;
 };
 
-/** The server writes the styles; the browser bundle omits the string and hydrates the element as is. */
-function InlineStyles() {
-  if (isServer) return <style innerHTML={globalCss} />;
-  return <style />;
-}
-
 interface DocumentProps {
+  /** URL of the app's client entry: `context.clientEntry` on the server, its own URL in the browser. */
+  readonly clientEntry: string;
   readonly children?: JSX.Element;
 }
 
@@ -61,12 +58,12 @@ export default function Document(props: DocumentProps) {
         <For each={PRELOADED_FONTS}>
           {(font) => <link rel="preload" href={font} as="font" type="font/woff2" crossorigin="" />}
         </For>
-        {/* All styles inline (about 6 KB compressed): first paint needs no further request.
-            Server only: the browser bundle leaves the string out, and the hydrated <style>
-            keeps its server-rendered content. */}
-        <InlineStyles />
+        {/* All styles inline (about 6 KB compressed): first paint needs no further request. */}
+        <style innerHTML={globalCss} />
         <script nonce={scriptNonce()} innerHTML={themeScript} />
         <HydrationScript />
+        {/* Loads the app after the page, or at the first interaction (shared/hydration.ts). */}
+        <script nonce={scriptNonce()} innerHTML={loaderScript(props.clientEntry)} />
       </head>
       <body>{props.children}</body>
     </html>

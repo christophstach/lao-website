@@ -31,6 +31,7 @@ export const en: UiCopy = {
   },
   lightbox: { prev: '← Prev', next: 'Next →' },
   footer: { tagline: 'Ballet · Contemporary Dance · Visual Art · Art Gallery', top: 'Top ↑' },
+  renderError: 'Something went wrong. Please reload the page.',
   notFound: {
     title: 'Page not found — María de la O (La O)',
     heading: 'Page not found',

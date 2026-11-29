@@ -40,21 +40,29 @@ npm run plan | deploy | destroy                # Alchemy; needs `npx alchemy pro
 
 ## Architecture
 
-**Start mode.** No `index.html` and no client entry: the plugin generates entries from `src/App.tsx`
-(default export) wrapped in `src/Document.tsx` (the full `<html>` with the static head, fonts and
-`<HydrationScript />`). Locale- and theme-dependent head tags (title, description, Open Graph text,
+**Start mode with authored entries.** No `index.html`. `src/entry-server.tsx` and `src/entry-client.tsx`
+(`start.entries`) render `src/App.tsx` inside `src/Document.tsx` (the full `<html>` with the static head,
+inline CSS, fonts and `<HydrationScript />`), as the plugin README documents: the server entry returns
+`renderToStream(app, { manifest, nonce })` (`virtual:solid-manifest`, `context.nonce`); both wrap the app in
+`components/AppErrorBoundary.tsx` (what `productionErrorBoundary` adds to generated entries: HTTP 500 and a
+translated message, production only) and `<DevToolbar>` (`start.devtools: false`, so the plugin's own
+mount, which would start before hydration, stays off; the client calls `connectDevServer` in dev).
+**Use only documented, public APIs of Solid, the router and the plugin** (owner's rule): no `_$HY`, no
+rewriting the plugin's output, no reliance on undocumented hydration behaviour; server and client render
+the same markup. Locale- and theme-dependent head tags (title, description, Open Graph text,
 `theme-color`) are set in `App.tsx` with `useHead` from `@solidjs/web` — never hard-code them in `Document`.
 `src/server/middleware.ts` (`start.middleware`) sets a per-request CSP nonce (`event.nonce`) and security
 headers on every Worker response; any inline `<script>` must carry that nonce (see `scriptNonce` in
-`Document.tsx`) or the browser blocks it. `@solidjs/start-devtools` adds a dev-only toolbar automatically.
-Pages are server-rendered by the Worker and hydrated **on the first interaction**: `src/client-setup.ts`
-(`start.clientSetup` in `vite.config.ts`) holds `hydrate()` until the first `click`/`keydown`/`focusin`/`input`
-(captured on `window`, so that very event already reaches the hydrated page). In production the app's
-script itself loads only after the page (`load`, or an earlier interaction): `server/defer-client-entry.ts`
-(called by the middleware) swaps the plugin's `<script type="module" … async>` for a nonce'd loader, which also
-marks an early interaction (`<html data-interacted>`: hydrate on arrival, Solid replays recorded clicks) and
-holds back a form submit until hydration (`_$HY.done`), then `requestSubmit()`s it; a language link
-clicked before the app arrives navigates natively. `src/shared/hydration.ts` holds the shared trigger list.
+`Document.tsx`) or the browser blocks it.
+**Loading and hydration** (`src/shared/hydration.ts`): authored entries get no client script injected;
+`Document.tsx` writes a nonce'd loader (`loaderScript(context.clientEntry)`) that adds the client entry
+after `load`, or at once on an earlier `click`/`keydown`/`focusin`/`input`, which it marks as
+`<html data-interacted>`. The client entry waits for that first interaction (captured on `window`, so the
+very event reaches the hydrated page), calls `hydrate()`, then sets `<html data-hydrated>`.
+`<HydrationScript />` replays clicks made before hydration. A form submitted before hydration is held
+back and re-sent through the app (`requestSubmit`) once `data-hydrated` is set (after 8 s it goes natively,
+as `method="post"`, never into the URL); a language link clicked before the app arrives navigates
+natively. Tests that need the app interact first and wait for `html[data-hydrated]`.
 Until hydration the page is the server HTML: anything that must happen at load has to work without the app (CSS, native links, the inline
 theme script). Code that touches `window`/`document` must run in
 effects, `onSettled` or event handlers, or branch on `isServer` — never at module or component top level.
@@ -109,8 +117,8 @@ photo is `priority` (eager, `fetchpriority="high"`); it is the LCP element, so n
 (no opacity/clip animation on it or its ancestors). Fonts are self-hosted variable WOFF2 subsets in
 `public/fonts/` (`src/styles/fonts.css`, OFL; no Google Fonts request); `Document.tsx` preloads only the
 two whose swap would shift the hero (Cormorant normal, Plus Jakarta). Sections below the hero use
-`content-visibility: auto`. All CSS is inlined into the server-rendered `<head>` (`InlineStyles` in
-`Document.tsx`, `global.css?inline`; server only, so the bundle doesn't carry it): first paint needs no
+`content-visibility: auto`. All CSS is inlined into the `<head>` (`<style>` from
+`global.css?inline` in `Document.tsx`, the same string on server and client): first paint needs no
 stylesheet request. `App.tsx` imports `global.css` only in development, for hot reload. Measure with a production build (`npm run build && npx vite preview`) behind
 compression and some latency; plain localhost skews Lighthouse's simulation.
 
