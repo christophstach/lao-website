@@ -13,13 +13,16 @@
  * hydrated page itself (Solid's delegated handlers, the router's link handler), and focusing a
  * form field hydrates before anything is typed or submitted. Scrolling and touch don't hydrate.
  */
-/** The events that start hydration (exported, which also makes this file a module for `await`). */
-export const HYDRATION_TRIGGERS: ReadonlyArray<string> = ['click', 'keydown', 'focusin', 'input'];
+import { HYDRATION_TRIGGERS, INTERACTED_ATTRIBUTE } from './shared/hydration';
 
-await new Promise<void>((resolve) => {
-  const start = () => {
-    for (const type of HYDRATION_TRIGGERS) window.removeEventListener(type, start, true);
-    resolve();
-  };
-  for (const type of HYDRATION_TRIGGERS) window.addEventListener(type, start, true);
-});
+// The visitor may already have interacted while the app was still loading (it loads after the page:
+// src/server/defer-client-entry.ts); then hydrate at once, and Solid replays the recorded clicks.
+if (!document.documentElement.hasAttribute(INTERACTED_ATTRIBUTE)) {
+  await new Promise<void>((resolve) => {
+    const start = () => {
+      for (const type of HYDRATION_TRIGGERS) window.removeEventListener(type, start, true);
+      resolve();
+    };
+    for (const type of HYDRATION_TRIGGERS) window.addEventListener(type, start, true);
+  });
+}

@@ -9,6 +9,7 @@ import {
   parsePreferenceCookies,
 } from '../shared/preferences';
 import { robotsTxt, sitemapXml } from '../shared/seo';
+import { deferClientEntryStream } from './defer-client-entry';
 
 /**
  * Start-mode middleware (`start.middleware` in vite.config.ts): fronts every request the
@@ -104,7 +105,14 @@ const middleware: StartMiddleware = async (event, next) => {
   const nonce = crypto.randomUUID();
   event.nonce = nonce;
 
-  const response = await next();
+  const rendered = await next();
+  // Production pages load the app after the page (defer-client-entry.ts); dev keeps Vite's tags.
+  const response =
+    import.meta.env.PROD &&
+    rendered.body !== null &&
+    rendered.headers.get('content-type')?.startsWith('text/html') === true
+      ? new Response(deferClientEntryStream(rendered.body), rendered)
+      : rendered;
 
   for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
     response.headers.set(name, value);

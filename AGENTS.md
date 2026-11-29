@@ -49,8 +49,13 @@ headers on every Worker response; any inline `<script>` must carry that nonce (s
 `Document.tsx`) or the browser blocks it. `@solidjs/start-devtools` adds a dev-only toolbar automatically.
 Pages are server-rendered by the Worker and hydrated **on the first interaction**: `src/client-setup.ts`
 (`start.clientSetup` in `vite.config.ts`) holds `hydrate()` until the first `click`/`keydown`/`focusin`/`input`
-(captured on `window`, so that very event already reaches the hydrated page). Until then the page is the
-server HTML: anything that must happen at load has to work without the app (CSS, native links, the inline
+(captured on `window`, so that very event already reaches the hydrated page). In production the app's
+script itself loads only after the page (`load`, or an earlier interaction): `server/defer-client-entry.ts`
+(called by the middleware) swaps the plugin's `<script type="module" … async>` for a nonce'd loader, which also
+marks an early interaction (`<html data-interacted>`: hydrate on arrival, Solid replays recorded clicks) and
+holds back a form submit until hydration (`_$HY.done`), then `requestSubmit()`s it; a language link
+clicked before the app arrives navigates natively. `src/shared/hydration.ts` holds the shared trigger list.
+Until hydration the page is the server HTML: anything that must happen at load has to work without the app (CSS, native links, the inline
 theme script). Code that touches `window`/`document` must run in
 effects, `onSettled` or event handlers, or branch on `isServer` — never at module or component top level.
 
