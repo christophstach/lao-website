@@ -55,13 +55,11 @@ export function SiteLayout(props: SiteLayoutProps) {
       { tag: 'meta', props: { property: 'og:title', content: copy.meta.ogTitle } },
       { tag: 'meta', props: { property: 'og:description', content: copy.meta.ogDescription } },
       { tag: 'meta', props: { property: 'og:locale', content: copy.meta.ogLocale } },
-      {
+      ...LOCALES.filter((locale) => locale !== store.locale()).map((locale): HeadTag => ({
         tag: 'meta',
-        props: {
-          property: 'og:locale:alternate',
-          content: UI_COPY[store.alternateLocale()].meta.ogLocale,
-        },
-      },
+        props: { property: 'og:locale:alternate', content: UI_COPY[locale].meta.ogLocale },
+        key: `og:locale:alternate:${locale}`,
+      })),
       themeColor,
     ];
   });

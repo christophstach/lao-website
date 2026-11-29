@@ -1,5 +1,6 @@
-import { For, Show } from 'solid-js';
+import { For } from 'solid-js';
 
+import { LANGUAGE_NAMES } from '../domain/content';
 import { LOCALES } from '../domain/preferences';
 import { usePortfolioStore } from '../runtime/state';
 
@@ -9,35 +10,37 @@ interface LanguageSwitchProps {
 }
 
 /**
- * Link to the same page in the other language (`/` ↔ `/en`). A router link: no reload,
- * the page stays mounted and keeps its scroll position (`noscroll`). The click also stores
- * the choice, so `/` sends a returning visitor to their language (src/server/middleware.ts).
+ * One link per language to the same page in it (`/`, `/ca`, `/en`). Router links: no reload,
+ * the page stays mounted and keeps its scroll position (`noscroll`). A click also stores the
+ * choice, so `/` sends a returning visitor to their language (src/server/middleware.ts).
+ * Each link is labelled by the language's own name, in that language.
  */
 export function LanguageSwitch(props: LanguageSwitchProps) {
   const store = usePortfolioStore();
   return (
-    <a
-      class={['control-pill', props.variant]}
-      href={store.localePath(store.alternateLocale())}
-      hreflang={store.alternateLocale()}
-      link
-      noscroll
-      onClick={() => store.rememberLocale(store.alternateLocale())}
+    <ul
+      class={['control-pill', 'language-switch', props.variant]}
+      aria-label={store.copy().a11y.language}
     >
       <For each={LOCALES}>
-        {(locale, index) => (
-          <>
-            <Show when={index() > 0}>
-              <span aria-hidden="true">/</span>
-            </Show>
-            <span class={{ 'is-active': store.locale() === locale }}>{locale.toUpperCase()}</span>
-          </>
+        {(locale) => (
+          <li class="language-switch__item">
+            <a
+              class="language-switch__link"
+              href={store.localePath(locale)}
+              hreflang={locale}
+              lang={locale}
+              aria-current={store.locale() === locale && !store.isNotFound() ? 'page' : undefined}
+              link
+              noscroll
+              onClick={() => store.rememberLocale(locale)}
+            >
+              <span aria-hidden="true">{locale.toUpperCase()}</span>
+              <span class="visually-hidden">{LANGUAGE_NAMES[locale]}</span>
+            </a>
+          </li>
         )}
       </For>
-      <span class="visually-hidden" lang={store.alternateLocale()}>
-        {' '}
-        — {store.copy().a11y.switchLanguage}
-      </span>
-    </a>
+    </ul>
   );
 }

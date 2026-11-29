@@ -27,19 +27,23 @@ const RAW_WORKS = [
     title: {
       en: 'Architecture of Stillness',
       es: 'Arquitectura de la Quietud',
+      ca: 'Arquitectura de la Quietud',
     },
     medium: {
       en: 'Classical Ballet · Solo Study',
       es: 'Ballet Clásico · Estudio Solista',
+      ca: 'Ballet Clàssic · Estudi Solista',
     },
     description: {
       en: 'An inquiry into classical line, suspension, and breath—translating pointe geometry into sculptural shadow across bare space.',
       es: 'Una investigación sobre la línea clásica, la suspensión y la respiración: traduciendo la geometría de puntas en sombra escultórica.',
+      ca: 'Una investigació sobre la línia clàssica, la suspensió i la respiració: traduint la geometria de puntes en ombra escultòrica.',
     },
     image: '/images/hero-movement.jpg',
     alt: {
       en: 'Flowing silk casting a sculptural shadow across a warm limestone wall',
       es: 'Seda en movimiento proyectando una sombra escultórica sobre un muro de piedra cálida',
+      ca: 'Seda en moviment projectant una ombra escultòrica sobre un mur de pedra càlida',
     },
     portrait: true,
   },
@@ -51,19 +55,23 @@ const RAW_WORKS = [
     title: {
       en: 'Nocturne in Diagonal Light',
       es: 'Nocturno en Luz Diagonal',
+      ca: 'Nocturn en Llum Diagonal',
     },
     medium: {
       en: 'Contemporary Dance · Stage Work',
       es: 'Danza Contemporánea · Obra Escénica',
+      ca: 'Dansa Contemporània · Obra Escènica',
     },
     description: {
       en: 'Floorwork, weight transfer, and quiet velocity composed for sparse theatrical lighting and natural linen drapery.',
       es: 'Trabajo de suelo, transferencia de peso y velocidad serena compuestos para iluminación teatral minimalista y lino natural.',
+      ca: 'Treball de terra, transferència de pes i velocitat serena compostos per a una il·luminació teatral minimalista i lli natural.',
     },
     image: '/images/stage-study.jpg',
     alt: {
       en: 'A single diagonal beam of stage light falling on draped linen on a dark floor',
       es: 'Un haz diagonal de luz escénica sobre lino drapeado en un suelo oscuro',
+      ca: 'Un feix diagonal de llum escènica sobre lli drapejat en un terra fosc',
     },
     portrait: false,
   },
@@ -75,19 +83,23 @@ const RAW_WORKS = [
     title: {
       en: 'Choreographic Trace IV',
       es: 'Trazo Coreográfico IV',
+      ca: 'Traç Coreogràfic IV',
     },
     medium: {
       en: 'Mineral Plaster, Charcoal & Ink on Raw Linen',
       es: 'Yeso Mineral, Carbón y Tinta sobre Lino Crudo',
+      ca: 'Guix Mineral, Carbó i Tinta sobre Lli Cru',
     },
     description: {
       en: 'Gestural canvases created from full-body movement notation—recording arc, friction, and rhythm directly onto unprimed Belgian linen.',
       es: 'Lienzos gestuales nacidos de la notación corporal: registrando arco, fricción y ritmo directamente sobre lino belga sin imprimar.',
+      ca: 'Llenços gestuals nascuts de la notació corporal: registrant arc, fricció i ritme directament sobre lli belga sense imprimar.',
     },
     image: '/images/studio-canvas.jpg',
     alt: {
       en: 'Gestural mixed-media canvas in ochre, terracotta and black on raw linen',
       es: 'Lienzo gestual de técnica mixta en ocre, terracota y negro sobre lino crudo',
+      ca: 'Llenç gestual de tècnica mixta en ocre, terracota i negre sobre lli cru',
     },
     portrait: true,
   },
@@ -99,19 +111,23 @@ const RAW_WORKS = [
     title: {
       en: 'Body & White Cube',
       es: 'Cuerpo y Cubo Blanco',
+      ca: 'Cos i Cub Blanc',
     },
     medium: {
       en: 'Gallery Curation & Spatial Programming',
       es: 'Curaduría de Galería y Programación Espacial',
+      ca: 'Comissariat de Galeria i Programació Espacial',
     },
     description: {
       en: 'Bridging live movement and exhibition design—curating quiet dialogues between contemporary visual works and spatial presence.',
       es: 'Tendiendo puentes entre el movimiento vivo y el diseño expositivo: curando diálogos serenos entre obra visual y presencia espacial.',
+      ca: 'Tendint ponts entre el moviment viu i el disseny expositiu: comissariant diàlegs serens entre obra visual i presència espacial.',
     },
     image: '/images/gallery-space.jpg',
     alt: {
       en: 'Sunlit gallery room with framed ink works and stone plinths',
       es: 'Sala de galería iluminada por el sol con obras en tinta enmarcadas y pedestales de piedra',
+      ca: 'Sala de galeria il·luminada pel sol amb obres en tinta emmarcades i pedestals de pedra',
     },
     portrait: false,
   },
@@ -124,10 +140,12 @@ const RAW_ARCHIVE = [
     title: {
       en: 'Gallery Practice & Curatorial Coordination',
       es: 'Práctica en Galería y Coordinación Curatorial',
+      ca: 'Pràctica en Galeria i Coordinació Curatorial',
     },
     role: {
       en: 'Art Gallery · [Gallery Name]',
       es: 'Galería de Arte · [Nombre de la Galería]',
+      ca: "Galeria d'Art · [Nom de la Galeria]",
     },
     venue: '[City]',
   },
@@ -137,10 +155,12 @@ const RAW_ARCHIVE = [
     title: {
       en: 'Choreographies of Paper & Stone',
       es: 'Coreografías de Papel y Piedra',
+      ca: 'Coreografies de Paper i Pedra',
     },
     role: {
       en: 'Exhibition & Live Activation · [Venue]',
       es: 'Exposición y Activación en Vivo · [Espacio]',
+      ca: 'Exposició i Activació en Directe · [Espai]',
     },
     venue: '[City]',
   },
@@ -150,10 +170,12 @@ const RAW_ARCHIVE = [
     title: {
       en: 'Contemporary Repertoire & Solo Commissions',
       es: 'Repertorio Contemporáneo y Encargos Solistas',
+      ca: 'Repertori Contemporani i Encàrrecs Solistes',
     },
     role: {
       en: 'Performance · [Company / Festival]',
       es: 'Interpretación · [Compañía / Festival]',
+      ca: 'Interpretació · [Companyia / Festival]',
     },
     venue: '[City]',
   },
@@ -167,6 +189,13 @@ export const PORTFOLIO_WORKS: ReadonlyArray<WorkItem> = Schema.decodeSync(
 export const GALLERY_ARCHIVE: ReadonlyArray<ExhibitionItem> = Schema.decodeSync(
   Schema.Array(ExhibitionItemSchema),
 )(RAW_ARCHIVE);
+
+/** Each language's own name (endonym), for the language links. Not translated on purpose. */
+export const LANGUAGE_NAMES: Readonly<Record<Locale, string>> = {
+  es: 'Español',
+  ca: 'Català',
+  en: 'English',
+};
 
 export interface UiCopy {
   /** Document head: `<title>`, meta description and Open Graph text. */
@@ -187,7 +216,8 @@ export interface UiCopy {
     readonly home: string;
     readonly primaryNav: string;
     readonly siteNav: string;
-    readonly switchLanguage: string;
+    /** Label of the language links group. */
+    readonly language: string;
     readonly switchTheme: string;
     readonly filterWorks: string;
     readonly inspect: string;
@@ -289,7 +319,7 @@ export const UI_COPY: Readonly<Record<Locale, UiCopy>> = {
       home: 'Home',
       primaryNav: 'Primary navigation',
       siteNav: 'Site navigation',
-      switchLanguage: 'Cambiar a español',
+      language: 'Language',
       switchTheme: 'Switch between Gallery (light) and Stage (dark) theme',
       filterWorks: 'Filter works by discipline',
       inspect: 'View larger',
@@ -430,7 +460,7 @@ export const UI_COPY: Readonly<Record<Locale, UiCopy>> = {
       home: 'Inicio',
       primaryNav: 'Navegación principal',
       siteNav: 'Navegación del sitio',
-      switchLanguage: 'Switch to English',
+      language: 'Idioma',
       switchTheme: 'Cambiar entre el tema Galería (claro) y Escena (oscuro)',
       filterWorks: 'Filtrar obras por disciplina',
       inspect: 'Ver en grande',
@@ -552,6 +582,149 @@ export const UI_COPY: Readonly<Record<Locale, UiCopy>> = {
       contemporary: 'Contemporáneo',
       visual: 'Arte Visual',
       gallery: 'Galería',
+    },
+  },
+  ca: {
+    meta: {
+      title: 'María de la O (La O) — Ballet, dansa contemporània i arts visuals',
+      description:
+        "Portafoli de María de la O (La O) — ballarina professional de ballet i dansa contemporània, artista visual i col·laboradora de galeries d'art.",
+      ogTitle: 'María de la O (La O)',
+      ogDescription:
+        "Ballarina de ballet i dansa contemporània, artista visual i col·laboradora de galeries d'art.",
+      ogLocale: 'ca_ES',
+    },
+    skipToContent: 'Salta al contingut',
+    menuLabel: 'Menú',
+    closeLabel: 'Tanca',
+    themeGallery: 'Galeria',
+    themeStage: 'Escena',
+    a11y: {
+      home: 'Inici',
+      primaryNav: 'Navegació principal',
+      siteNav: 'Navegació del lloc',
+      language: 'Llengua',
+      switchTheme: 'Canvia entre el tema Galeria (clar) i Escena (fosc)',
+      filterWorks: 'Filtra les obres per disciplina',
+      inspect: 'Mostra en gran',
+      lightbox: "Visor d'obres",
+    },
+    lightbox: { prev: '← Anterior', next: 'Següent →' },
+    footer: {
+      tagline: "Ballet · Dansa Contemporània · Art Visual · Galeria d'Art",
+      top: 'Amunt ↑',
+    },
+    notFound: {
+      title: 'Pàgina no trobada — María de la O (La O)',
+      heading: 'Pàgina no trobada',
+      text: "Aquesta pàgina no existeix o s'ha mogut.",
+      home: 'Torna al portafoli →',
+    },
+    nav: [
+      { index: '01', id: 'home', label: 'Inici' },
+      { index: '02', id: 'movement', label: 'Moviment' },
+      { index: '03', id: 'studio', label: 'Obra Visual' },
+      { index: '04', id: 'gallery', label: 'Galeria' },
+      { index: '05', id: 'about', label: 'La O' },
+      { index: '06', id: 'contact', label: 'Contacte' },
+    ],
+    hero: {
+      eyebrow: 'María de la O · Coneguda com La O',
+      subtitle:
+        "Ballarina professional de ballet i dansa contemporània, artista visual i col·laboradora de galeria d'art: creant al llindar entre la coreografia, el lli cru i l'espai expositiu.",
+      links: [
+        { href: '#movement', label: 'Escena i Moviment →' },
+        { href: '#studio', label: 'Obra Visual →' },
+        { href: '#gallery', label: 'Pràctica en Galeria →' },
+        { href: '#contact', label: 'Contacte →' },
+      ],
+      plateCaption: 'Làmina 01 · Estudi de Moviment i Llum',
+    },
+    sections: {
+      movement: {
+        index: '02 / Repertori i Obres',
+        title: 'Arxiu de Moviment i Obra',
+        intro:
+          'Filtra entre ballet clàssic, dansa contemporània, obra visual i projectes de galeria. Selecciona qualsevol làmina per veure-la a pantalla completa.',
+      },
+      studio: {
+        index: "03 / Pràctica d'Estudi",
+        title: 'El Gest Traduït a la Superfície',
+        intro:
+          "Fora de la sala d'assaig, el moviment esdevé empremta física: guix mineral, carbó i tinta sobre lli sense imprimar.",
+        quote: "«Cada pinzellada conserva el tempo d'un adagi o la suspensió exacta d'un gir.»",
+        body: 'Treballant directament a terra amb lli belga cru, pigments minerals i carbó, La O tradueix partitures coreogràfiques en obra plàstica.',
+        cta: 'Mostra el llenç →',
+      },
+      gallery: {
+        index: "04 / Pràctica en Galeria d'Art",
+        title: "Comissariant l'Espai i la Presència",
+        intro:
+          "La seva feina en galeria d'art transforma la manera com La O llegeix l'arquitectura, les línies de visió i el silenci.",
+        body: 'Selecció de crèdits en galeria, exposicions i escena.',
+      },
+      about: {
+        index: '05 / María de la O (La O)',
+        title: "Entre l'Escenari i la Galeria",
+        quote:
+          "«La dansa és dibuixar en el temps; pintar i comissariar és coreografia suspesa en l'espai.»",
+        bio: 'María de la O —coneguda artísticament com La O— uneix el rigor del ballet clàssic amb el llenguatge contemporani, la creació plàstica i el treball curatorial en galeria. [Afegeix aquí la seva biografia completa, formació i ciutat actual.]',
+        practices: [
+          {
+            label: 'Disciplina 01',
+            title: 'Ballet i Dansa Contemporània',
+            text: 'Precisió clàssica combinada amb improvisació contemporània, creació solista i peces site-specific.',
+          },
+          {
+            label: 'Disciplina 02',
+            title: 'Art Visual',
+            text: "Estudis tàctils sobre lli cru i paper d'arxiu que exploren la línia, la gravetat i el ritme corporal.",
+          },
+          {
+            label: 'Disciplina 03',
+            title: "Galeria d'Art",
+            text: "Coordinació d'exposicions, diàleg amb col·leccionistes i comissariat espacial.",
+          },
+        ],
+      },
+      contact: {
+        index: '06 / Consultes i Col·laboracions',
+        title: 'Comença una Conversa',
+        intro:
+          "Per a funcions escèniques, encàrrecs coreogràfics, visites d'estudi o col·laboracions amb galeries.",
+        directLabel: 'O escriu directament',
+        nameLabel: 'El teu Nom',
+        emailLabel: 'Correu Electrònic',
+        categoryLabel: 'Tipus de Consulta',
+        messageLabel: 'Projecte o Missatge',
+        submitLabel: 'Envia la Consulta →',
+        sendingLabel: 'Enviant…',
+        honeypotLabel: 'Deixa aquest camp buit',
+        categories: {
+          performance: 'Funció / Escenari',
+          commission: "Encàrrec d'Obra Visual",
+          gallery: 'Galeria i Comissariat',
+          press: 'Premsa i Residències',
+        },
+        success: (referenceId) =>
+          `Gràcies: hem rebut la teva consulta (referència ${referenceId}).`,
+        errors: {
+          name: 'Introdueix el teu nom (com a mínim 2 caràcters).',
+          email: 'Introdueix un correu electrònic vàlid.',
+          message: "Escriu un missatge d'almenys 10 caràcters.",
+          network: "No s'ha pogut enviar el missatge. Revisa la connexió o escriu per correu.",
+          timeout: 'El servidor ha trigat massa a respondre. Torna-ho a provar.',
+          rejected: 'Alguna cosa ha fallat per part nostra. Torna-ho a provar o escriu per correu.',
+          rateLimited: 'Massa missatges en poc temps. Torna-ho a provar una mica més tard.',
+        },
+      },
+    },
+    filters: {
+      all: 'Tot',
+      ballet: 'Ballet',
+      contemporary: 'Contemporani',
+      visual: 'Art Visual',
+      gallery: 'Galeria',
     },
   },
 };

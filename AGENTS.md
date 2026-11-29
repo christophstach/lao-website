@@ -50,18 +50,20 @@ effects, `onSettled` or event handlers, or branch on `isServer` — never at mod
 
 **Router: one URL per language.** `App.tsx` renders the `@solidjs/router` instance from `src/router.ts`
 (`createRouter`, config objects, no `<Route>`/`<A>`): `/` (Spanish, the main language — María is from
-Barcelona) and `/en` (English, also `hreflang="x-default"`) are one route (`/:locale?` with
-`matchFilters`), so switching language keeps the page mounted; every other path is
+Barcelona), `/ca` (Catalan) and `/en` (English, also `hreflang="x-default"`) are one route
+(`/:locale?` with `matchFilters`), so switching language keeps the page mounted; every other path is
 `pages/NotFoundPage.tsx` (`httpStatus(404)`, `noindex`). `DEFAULT_LOCALE`, `INTERNATIONAL_LOCALE`,
 `LOCALES` and `LOCALE_PATH` in `src/domain/preferences.ts` are the single source for this. The server
 render reads the request URL by itself. `explicitLinks: true`: only anchors with a `link` attribute are
-client-side navigations (the language switch, the 404 home link; typed in `src/types/router-links.d.ts`).
+client-side navigations (the language links, the 404 home link; typed in `src/types/router-links.d.ts`).
 In-page anchors (`${localePath(locale)}#movement`, …) stay native so they also move focus (the skip
-link) — don't add `link` to them. `src/server/middleware.ts` redirects `/en/` → `/en`, and `/` → `/en`
-when the `lao_locale` cookie or (without one) `Accept-Language` resolves to English
-(`localeFromAcceptLanguage`: q-values respected; `es` and `ca` → Spanish, `en` → English, only other
-languages → English, no header → Spanish); `/` is sent with `Vary: Cookie, Accept-Language`. Crawlers and
-link previews send no language, so `/` stays the indexable Spanish page. Catalan has no page yet.
+link) — don't add `link` to them. `src/server/middleware.ts` redirects `/ca/` → `/ca`, `/en/` → `/en`,
+and `/` → `/ca` or `/en` when the `lao_locale` cookie or (without one) `Accept-Language` resolves to
+that language (`localeFromAcceptLanguage`: q-values respected; `es`, `ca`, `en` map to their page, only
+other languages → English, no header → Spanish); `/` is sent with `Vary: Cookie, Accept-Language`.
+Crawlers and link previews send no language, so `/` stays the indexable Spanish page. Adding a language:
+`LocaleSchema`, `LOCALES`, `LOCALE_PATH`, `LANGUAGE_TO_LOCALE`, the router's `matchFilters`, then
+TypeScript and the content decoder demand every translation.
 
 **Single store.** The router's root layout `components/SiteLayout.tsx` creates one store
 (`runtime/state.ts`, `createPortfolioStore` — it uses `useLocation()`, so it must live inside the router)
@@ -73,9 +75,10 @@ also sets the head tags with `useHead`: title, description, canonical, `hreflang
 
 **Content and i18n live in `src/domain/content.ts`.** Works and archive entries are raw arrays checked at
 compile time with `satisfies ReadonlyArray<typeof XSchema.Encoded>`, then decoded once at startup with
-`Schema.decodeSync`. All UI text is in `UI_COPY.en` / `UI_COPY.es`, typed by the `UiCopy` interface — add
-a key there and TypeScript forces both translations. Bilingual content fields are `{ en, es }` objects
-indexed with `store.locale()`. Components must not contain hard-coded user-facing strings.
+`Schema.decodeSync`. All UI text is in `UI_COPY.es` / `.ca` / `.en`, typed by the `UiCopy` interface — add
+a key there and TypeScript forces every translation. Localized content fields are `{ es, ca, en }`
+objects (`LocalizedTextSchema`) indexed with `store.locale()`. The Catalan texts were drafted without a
+native speaker: have them proofread. Components must not contain hard-coded user-facing strings.
 
 **Preferences are cookies** (`lao_locale`, `lao_theme`; `src/domain/preferences.ts`). The language is
 the URL's; `lao_locale` only remembers an explicit switch (for the `/` redirect and the 404 page's

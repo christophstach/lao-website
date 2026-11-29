@@ -69,10 +69,10 @@ Two layers, both run automatically on every push and pull request
 - **Rendered page** (`npm run test:a11y`): Playwright opens the site served by `alchemy dev`
   (server-rendered, with the real server function and a local D1) and runs
   [axe-core](https://github.com/dequelabs/axe-core) against WCAG 2.0–2.2 A/AA plus best
-  practices. It covers both themes × both languages × desktop and mobile, and each interactive
+  practices. It covers both themes × all three languages × desktop and mobile, and each interactive
   state: the open menu, the artwork viewer, the contact form showing errors, and after sending.
   A keyboard test checks the skip link and that focus stays in the menu until Escape; the
-  language-URL tests cover the switch between `/` and `/en`, the redirects and the 404 page.
+  language-URL tests cover the switch between `/`, `/ca` and `/en`, the redirects and the 404 page.
 
 First run on a new machine: `npx playwright install chromium`. To reuse an existing Chromium,
 set `PW_CHROMIUM_PATH` to its executable.
@@ -82,7 +82,7 @@ set `PW_CHROMIUM_PATH` to its executable.
 ```
 src/
   App.tsx      the app (start mode entry): the router; Document.tsx: <html>, head, fonts, theme script
-  router.ts    @solidjs/router: / (Spanish), /en (English), everything else 404
+  router.ts    @solidjs/router: / (Spanish), /ca (Catalan), /en (English), everything else 404
   pages/       PortfolioPage (the one-page site), NotFoundPage
   domain/      schemas.ts (Effect Schema, shared by client and server), content.ts, preferences.ts
   services/    preferences.ts (locale/theme cookies), inquiry.ts (contact form client)

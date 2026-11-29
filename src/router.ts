@@ -4,8 +4,8 @@ import { NotFoundPage } from './pages/NotFoundPage';
 import { PortfolioPage } from './pages/PortfolioPage';
 
 /**
- * One route per language page — `/` (Spanish, the main language) and `/en` (English) —
- * sharing one component,
+ * One route for the language pages — `/` (Spanish, the main language), `/ca` (Catalan) and
+ * `/en` (English) — sharing one component,
  * so switching language keeps the page mounted (filters, form input survive). Every other
  * path is the 404 page. On the server the router reads the request URL itself.
  *
@@ -15,7 +15,7 @@ import { PortfolioPage } from './pages/PortfolioPage';
  */
 export const Router = createRouter({
   routes: [
-    { path: '/:locale?', matchFilters: { locale: ['en'] }, component: PortfolioPage },
+    { path: '/:locale?', matchFilters: { locale: ['ca', 'en'] }, component: PortfolioPage },
     { path: '*404', component: NotFoundPage },
   ],
   explicitLinks: true,

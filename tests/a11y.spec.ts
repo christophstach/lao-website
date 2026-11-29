@@ -12,7 +12,7 @@ import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 const THEMES = ['gallery', 'stage'] as const;
-const LOCALES = ['es', 'en'] as const;
+const LOCALES = ['es', 'ca', 'en'] as const;
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
 
 type Theme = (typeof THEMES)[number];
@@ -21,7 +21,7 @@ type Locale = (typeof LOCALES)[number];
 const BASE_URL = 'http://localhost:1337';
 
 /** Each language has its own URL: Spanish is the main language at `/` (src/domain/preferences.ts). */
-const LOCALE_PATH: Readonly<Record<Locale, string>> = { es: '/', en: '/en' };
+const LOCALE_PATH: Readonly<Record<Locale, string>> = { es: '/', ca: '/ca', en: '/en' };
 
 const open = async (page: Page, theme: Theme, locale: Locale, path = LOCALE_PATH[locale]) => {
   // The theme is a cookie so the server renders it (see src/domain/preferences.ts). The
@@ -127,6 +127,15 @@ test.describe('language URLs', () => {
     // Survives only if the page is not reloaded.
     await page.evaluate(() => document.documentElement.setAttribute('data-test-mark', 'kept'));
 
+    await page.locator('.site-header a[hreflang="ca"]').click();
+    await expect(page).toHaveURL(`${BASE_URL}/ca`);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ca');
+    await expect(page).toHaveTitle(/dansa contemporània/);
+    await expect(page.locator('.site-header a[hreflang="ca"]')).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+
     await page.locator('.site-header a[hreflang="en"]').click();
     await expect(page).toHaveURL(`${BASE_URL}/en`);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
@@ -139,7 +148,7 @@ test.describe('language URLs', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'es');
   });
 
-  test('both pages list each other as hreflang alternates', async ({ page }) => {
+  test('every page lists all languages as hreflang alternates', async ({ page }) => {
     await open(page, 'gallery', 'es');
     const alternates = await page
       .locator('link[rel="alternate"][hreflang]')
@@ -147,6 +156,7 @@ test.describe('language URLs', () => {
         links.map((l) => `${l.getAttribute('hreflang')} ${l.getAttribute('href')}`),
       );
     expect(alternates.toSorted()).toEqual([
+      `ca ${BASE_URL}/ca`,
       `en ${BASE_URL}/en`,
       `es ${BASE_URL}/`,
       `x-default ${BASE_URL}/en`,
@@ -168,7 +178,7 @@ test.describe('language URLs', () => {
   // Chromium derives Accept-Language from the context locale (extra headers do not override it).
   const browserLanguages = [
     { locale: 'es-ES', lands: '/' },
-    { locale: 'ca-ES', lands: '/' },
+    { locale: 'ca-ES', lands: '/ca' },
     { locale: 'en-GB', lands: '/en' },
     { locale: 'de-DE', lands: '/en' },
   ] as const;

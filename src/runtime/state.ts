@@ -33,7 +33,6 @@ export function createPortfolioStore() {
   /** The language page the URL is, or undefined off them (the 404 page). */
   const pageLocale = createMemo(() => localeFromPath(routerLocation.pathname));
   const locale = createMemo<Locale>(() => pageLocale() ?? initial.locale);
-  const alternateLocale = createMemo<Locale>(() => (locale() === 'en' ? 'es' : 'en'));
   const [theme, setTheme] = createSignal<Theme>(initial.theme);
   const [discipline, setDiscipline] = createSignal<Discipline>('all');
   const [menuOpen, setMenuOpen] = createSignal(false);
@@ -87,13 +86,12 @@ export function createPortfolioStore() {
 
   return {
     locale,
-    alternateLocale,
     isNotFound: () => pageLocale() === undefined,
     origin: pageOrigin(),
     /** URL path of a language's page; in-page anchors are `${localePath(locale())}#id`. */
     localePath: (target: Locale) => LOCALE_PATH[target],
     /**
-     * Remembers an explicit language choice (the switch links), so the server sends a
+     * Remembers an explicit language choice (the language links), so the server sends a
      * returning visitor of `/` to the page in that language.
      */
     rememberLocale: (target: Locale) =>

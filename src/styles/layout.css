@@ -112,17 +112,53 @@
   border-color: var(--color-ink);
 }
 
-.control-pill > span:not(.is-active):not([aria-hidden]):not(.visually-hidden) {
+/* Language links: three small links in one pill; the current language is underlined. */
+.language-switch {
+  cursor: default;
+  padding-block: 0;
+  gap: 0.1em;
+  margin: 0;
+  list-style: none;
+}
+
+.language-switch__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1em;
+}
+
+/* Separator between the links; not read out. */
+.language-switch__item + .language-switch__item::before {
+  content: '/' / '';
+}
+
+.language-switch__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* WCAG 2.2 target size: at least 24 × 24 px per link. */
+  min-width: 24px;
+  min-height: 24px;
+  padding-inline: 0.2em;
   color: var(--color-ink-subtle);
 }
 
-.control-pill > span.is-active {
+.language-switch__link:hover,
+.language-switch__link[aria-current='page'] {
+  color: inherit;
+}
+
+.language-switch__link[aria-current='page'] {
   text-decoration: underline;
   text-underline-offset: 0.3em;
 }
 
-.control-pill--inverse > span:not(.is-active):not([aria-hidden]):not(.visually-hidden) {
+.control-pill--inverse .language-switch__link:not([aria-current='page']) {
   color: var(--color-overlay-muted);
+}
+
+.control-pill--inverse .language-switch__link:hover {
+  color: inherit;
 }
 
 .control-pill--inverse {

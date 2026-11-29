@@ -22,7 +22,7 @@ export const THEME_COLOR: Readonly<Record<Theme, string>> = {
 };
 
 /** Every supported language, in display order. */
-export const LOCALES: ReadonlyArray<Locale> = ['es', 'en'];
+export const LOCALES: ReadonlyArray<Locale> = ['es', 'ca', 'en'];
 
 /** The site's main language, served at `/`: María is from Barcelona. */
 export const DEFAULT_LOCALE: Locale = 'es';
@@ -33,8 +33,8 @@ export const DEFAULT_LOCALE: Locale = 'es';
  */
 export const INTERNATIONAL_LOCALE: Locale = 'en';
 
-/** URL path of each language's page: Spanish at the root, English under `/en`. */
-export const LOCALE_PATH: Readonly<Record<Locale, string>> = { es: '/', en: '/en' };
+/** URL path of each language's page: Spanish at the root, Catalan under `/ca`, English under `/en`. */
+export const LOCALE_PATH: Readonly<Record<Locale, string>> = { es: '/', ca: '/ca', en: '/en' };
 
 /** The language a URL path is the page of, or `undefined` for any other path (a 404). */
 export const localeFromPath = (pathname: string): Locale | undefined => {
@@ -71,11 +71,8 @@ export const parsePreferenceCookies = (
   };
 };
 
-/**
- * Browser languages mapped to a site language. Catalan reads the Spanish page until the site
- * has a Catalan version (many browsers in Barcelona send `ca` first, or only `ca`).
- */
-const LANGUAGE_TO_LOCALE: Readonly<Record<string, Locale>> = { es: 'es', ca: 'es', en: 'en' };
+/** Browser languages (primary subtag) the site has a page for. */
+const LANGUAGE_TO_LOCALE: Readonly<Record<string, Locale>> = { es: 'es', ca: 'ca', en: 'en' };
 
 /**
  * The site language for an `Accept-Language` header: the supported language the visitor ranks

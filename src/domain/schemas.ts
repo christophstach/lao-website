@@ -1,6 +1,6 @@
 import { Schema } from 'effect';
 
-export const LocaleSchema = Schema.Literals(['en', 'es']);
+export const LocaleSchema = Schema.Literals(['es', 'ca', 'en']);
 export type Locale = typeof LocaleSchema.Type;
 
 export const ThemeSchema = Schema.Literals(['gallery', 'stage']);
@@ -23,22 +23,24 @@ export const DisciplineSchema = Schema.Literals([
 ]);
 export type Discipline = typeof DisciplineSchema.Type;
 
-export const BilingualTextSchema = Schema.Struct({
-  en: Schema.NonEmptyString,
+/** A text in every site language: a missing translation fails decoding at startup. */
+export const LocalizedTextSchema = Schema.Struct({
   es: Schema.NonEmptyString,
+  ca: Schema.NonEmptyString,
+  en: Schema.NonEmptyString,
 });
-export type BilingualText = typeof BilingualTextSchema.Type;
+export type LocalizedText = typeof LocalizedTextSchema.Type;
 
 export const WorkItemSchema = Schema.Struct({
   id: Schema.NonEmptyString,
   index: Schema.NonEmptyString,
   discipline: WorkDisciplineSchema,
   year: Schema.NonEmptyString,
-  title: BilingualTextSchema,
-  medium: BilingualTextSchema,
-  description: BilingualTextSchema,
+  title: LocalizedTextSchema,
+  medium: LocalizedTextSchema,
+  description: LocalizedTextSchema,
   image: Schema.NonEmptyString.check(Schema.isStartingWith('/')),
-  alt: BilingualTextSchema,
+  alt: LocalizedTextSchema,
   portrait: Schema.Boolean,
 });
 export type WorkItem = typeof WorkItemSchema.Type;
@@ -46,8 +48,8 @@ export type WorkItem = typeof WorkItemSchema.Type;
 export const ExhibitionItemSchema = Schema.Struct({
   id: Schema.NonEmptyString,
   year: Schema.NonEmptyString,
-  title: BilingualTextSchema,
-  role: BilingualTextSchema,
+  title: LocalizedTextSchema,
+  role: LocalizedTextSchema,
   venue: Schema.NonEmptyString,
 });
 export type ExhibitionItem = typeof ExhibitionItemSchema.Type;
