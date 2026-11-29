@@ -16,7 +16,9 @@
       {
         "name": "@effect/language-service"
       }
-    ]
+    ],
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true
   },
   "include": ["./**/*.ts", "../src/domain/schemas.ts"]
 }

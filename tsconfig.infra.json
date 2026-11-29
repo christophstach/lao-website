@@ -15,7 +15,11 @@
       {
         "name": "@effect/language-service"
       }
-    ]
+    ],
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true
   },
   "include": ["alchemy.run.ts"]
 }

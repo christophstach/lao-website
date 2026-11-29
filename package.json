@@ -18,7 +18,7 @@
     "plan": "alchemy plan",
     "deploy": "alchemy deploy",
     "destroy": "alchemy destroy",
-    "test:a11y": "playwright test",
+    "test:a11y": "playwright test -c tests/playwright.config.ts",
     "prepare": "effect-tsgo patch --typescript --oxlint"
   },
   "dependencies": {

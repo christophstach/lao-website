@@ -46,8 +46,16 @@ npm run test:a11y  # accessibility tests in a real browser (see below)
   every `npm install`), so `tsc` reports Effect-specific diagnostics alongside normal type
   errors. `npx tsc --version` shows `…+effect-tsgo…` when the patch is active.
 - All four tsconfigs (site, Worker, tests, Alchemy) load the `@effect/language-service` plugin.
-- oxlint runs type-aware with Effect's `recommended` preset, and forbids type assertions
-  (`as`) and non-null assertions (`!`): narrow with type guards or decode with `Schema`.
+- All four tsconfigs are `strict`, plus `noUncheckedIndexedAccess`,
+  `exactOptionalPropertyTypes`, `noImplicitOverride` and `noFallthroughCasesInSwitch`.
+- oxlint runs type-aware with Effect's `recommended` preset and these rules as errors:
+  - **no `any`**: none written (`no-explicit-any`) and none inherited from libraries —
+    `no-unsafe-assignment`, `-member-access`, `-call`, `-return`, `-argument` stop an `any`
+    from `JSON.parse`, `response.json()` etc. from spreading; type it as `unknown` and decode.
+  - **no escape hatches**: no `as` casts, no `!` non-null assertions, no `@ts-ignore`,
+    `@ts-expect-error` or `@ts-nocheck`.
+  - **exhaustiveness and promises**: switches must cover every case; no floating or
+    misused promises; only `Error`s may be thrown.
 - In VS Code, install the TypeScript 7 (native preview) extension; `.vscode/settings.json`
   already points it at the patched compiler.
 
