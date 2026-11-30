@@ -155,8 +155,8 @@ export function ContactSection() {
             </dl>
           </div>
 
-          {/* method="post": should the form ever be sent natively (the app never loaded), the
-              fields go in the request body, never into the URL. */}
+          {/* method="post": should the form ever be sent natively (before the app has hydrated, or
+              without JavaScript), the fields go in the request body, never into the URL. */}
           <form class="form-stack" method="post" onSubmit={(e) => void handleSubmit(e)} novalidate>
             <div class={['field', { 'is-invalid': isInvalid('name') }]}>
               <label class="field__label" for="inquiry-name">

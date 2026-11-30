@@ -30,8 +30,6 @@ export interface UiCopy {
   };
   readonly lightbox: { readonly prev: string; readonly next: string };
   readonly footer: { readonly tagline: string; readonly top: string };
-  /** Shown in production when rendering fails (HTTP 500; components/AppErrorBoundary.tsx). */
-  readonly renderError: string;
   /** The page for any path that is not a language page (HTTP 404). */
   readonly notFound: {
     readonly title: string;

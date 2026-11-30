@@ -40,35 +40,25 @@ npm run plan | deploy | destroy                # Alchemy; needs `npx alchemy pro
 
 ## Architecture
 
-**Start mode with authored entries.** No `index.html`. `src/entry-server.tsx` and `src/entry-client.tsx`
-(`start.entries`) render `src/App.tsx` inside `src/Document.tsx` (the full `<html>` with the static head,
-inline CSS, fonts and `<HydrationScript />`), as the plugin README documents: the server entry returns
-`renderToStream(app, { manifest, nonce })` (`virtual:solid-manifest`, `context.nonce`); both wrap the app in
-`components/AppErrorBoundary.tsx` (what `productionErrorBoundary` adds to generated entries: HTTP 500 and a
-translated message, production only) and `<DevToolbar>` (`start.devtools: false`, so the plugin's own
-mount, which would start before hydration, stays off; the client calls `connectDevServer` in dev).
-**Use only documented, public APIs of Solid, the router and the plugin** (owner's rule): no `_$HY`, no
-rewriting the plugin's output, no reliance on undocumented hydration behaviour; server and client render
-the same markup. Locale- and theme-dependent head tags (title, description, Open Graph text,
+**Start mode.** No `index.html` and no client entry: the plugin generates entries from `src/App.tsx`
+(default export) wrapped in `src/Document.tsx` (the full `<html>` with the static head, inline CSS, fonts
+and `<HydrationScript />`). Locale- and theme-dependent head tags (title, description, Open Graph text,
 `theme-color`) are set in `App.tsx` with `useHead` from `@solidjs/web` — never hard-code them in `Document`.
 `src/server/middleware.ts` (`start.middleware`) sets a per-request CSP nonce (`event.nonce`) and security
 headers on every Worker response; any inline `<script>` must carry that nonce (see `scriptNonce` in
-`Document.tsx`) or the browser blocks it. The inline scripts are typed functions in
-`src/inline-scripts.ts` (`applyTheme`, `loadApp`), rendered by `inlineScript(fn, ...jsonArgs)` as their
-source plus JSON arguments: never write JavaScript in strings. They must use only their parameters and
-browser globals; `tests/unit/inline-scripts.test.ts` runs them in an empty sandbox with a fake DOM.
-**Loading and hydration** (`src/shared/hydration.ts`): authored entries get no client script injected;
-`Document.tsx` writes a nonce'd loader (`loadApp` with `context.clientEntry`) that adds the client entry
-after `load`, or at once on an earlier `click`/`keydown`/`focusin`/`input`, which it marks as
-`<html data-interacted>`. The client entry waits for that first interaction (captured on `window`, so the
-very event reaches the hydrated page), calls `hydrate()`, then sets `<html data-hydrated>`.
-`<HydrationScript />` replays clicks made before hydration. A form submitted before hydration is held
-back and re-sent through the app (`requestSubmit`) once `data-hydrated` is set (after 8 s it goes natively,
-as `method="post"`, never into the URL); a language link clicked before the app arrives navigates
-natively. Tests that need the app interact first and wait for `html[data-hydrated]`.
-Until hydration the page is the server HTML: anything that must happen at load has to work without the app (CSS, native links, the inline
-theme script). Code that touches `window`/`document` must run in
-effects, `onSettled` or event handlers, or branch on `isServer` — never at module or component top level.
+`Document.tsx`) or the browser blocks it. The inline theme script is a typed function
+(`applyTheme` in `src/inline-scripts.ts`), rendered by `inlineScript(fn, ...jsonArgs)` as its source plus
+JSON arguments: never write JavaScript in strings. It may use only its parameters and browser globals;
+`tests/unit/inline-scripts.test.ts` runs it in an empty sandbox. `@solidjs/start-devtools` adds a
+dev-only toolbar automatically. Pages are server-rendered by the Worker and hydrated. Code that touches
+`window`/`document` must run in effects, `onSettled` or event handlers, or branch on `isServer` — never at
+module or component top level.
+
+**No hacks (owner's rule).** Use only documented, public APIs of Solid, the router, the plugin and the
+platform, the way they are meant to be used: no internals (`_$HY`, …), no rewriting framework output, no
+reliance on undocumented behaviour, no polling or timing tricks, no workarounds that exist only to win a
+measurement. If the clean way costs a point of Lighthouse (mobile is about 98 with hydration at load), keep
+the clean way. Everything stays fully type-safe (rules below).
 
 **Router: one URL per language.** `App.tsx` renders the `@solidjs/router` instance from `src/router.ts`
 (`createRouter`, config objects, no `<Route>`/`<A>`): `/` (Spanish, the main language — María is from
@@ -112,7 +102,7 @@ type="application/ld+json">` — a data block, so the CSP nonce is not needed; `
 The middleware answers `/robots.txt` and `/sitemap.xml` (all language pages with `hreflang`
 alternates) itself, built from the request origin like the canonical links.
 
-**Performance (Lighthouse 100 on mobile and desktop; keep it there).** Photos render through
+**Performance (Lighthouse: desktop 100, mobile about 98–100; don't let it slip).** Photos render through
 `components/Photo.tsx` (`<picture>`, `display: contents`): each image in `public/images/` exists as the
 original JPEG (progressive, q80), a 680px copy `<name>-680.jpg`, and AVIF versions of both (q60); register
 the original's width in `src/content/images.ts`, which also holds the `sizes` per layout slot. Only the hero
@@ -131,7 +121,7 @@ language). `PreferencesLive` is `PreferencesServerLive` or `PreferencesBrowserLi
 (a build-time constant per Vite environment). `PreferencesService.initial` reads the URL path, then the request cookies/`Accept-Language`, on
 the server and `location`/`document.cookie` (+ `<html lang>`) on the client, so hydration matches. Cookies
 are written only on an explicit choice; without a theme cookie the client switches to the system theme in
-`onSettled`, and the inline script in `Document.tsx` (which hard-codes the cookie name) paints it first.
+`onSettled`, and the inline script in `Document.tsx` (`applyTheme`, given `THEME_COOKIE`) paints it first.
 
 **Effect services.** `runtime/app-runtime.ts` builds the browser/SSR `ManagedRuntime` from `PreferencesLive`
 and `InquiryLive` (contact form client); `server/runtime.ts` builds the Worker's from `InquiryServicesLive`
@@ -188,8 +178,8 @@ rises in, the photo settles from `scale: 1.06` while fully visible), scroll reve
 underlines, and view transitions via `withViewTransition(kind, update)` in `components/view-transition.ts`
 (it sets `<html data-transition=kind>` for CSS, `flush()`es Solid's updates, skips for reduced motion):
 `filter` (cards named `work-<id>`), `lightbox` (grid picture ↔ lightbox picture share `lightbox-image`;
-Escape goes through `cancel`), `theme` (circular reveal from the toggle, CSS transitions paused) and
-`language` (router navigation inside the transition; waits with timers, as frames don't run meanwhile).
+Escape goes through `cancel`) and `theme` (circular reveal from the toggle, CSS transitions paused).
+Switching language is a plain router navigation (the router offers no completion signal to wait for).
 Inline names apply only in their own kind of transition (motion.css), so they never paint above others.
 Entrance/reveal animations are attached only under `prefers-reduced-motion: no-preference`, use
 `backwards` fill (last keyframe = natural style, so content is never left hidden) and animate

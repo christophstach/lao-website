@@ -63,11 +63,6 @@
   animation: theme-reveal var(--duration-entrance) var(--ease-adagio);
 }
 
-/* Language switch: the page cross-fades from one language into the other. */
-:root[data-transition='language']::view-transition-group(root) {
-  animation-duration: var(--duration-base);
-}
-
 /*
  * Elements named inline only animate on their own in their kind of transition: the work cards
  * when filtering, the grid picture when opening/closing the lightbox. Otherwise they stay part

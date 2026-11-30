@@ -3,17 +3,9 @@ import { flush } from 'solid-js';
 /**
  * What a view transition is for. While it runs, `<html data-transition="…">` carries it, so CSS
  * can style each kind (src/styles/motion.css): the filter morphs cards, the lightbox grows the
- * picture, the theme switch is a circular reveal, a language switch cross-fades the text.
+ * picture, the theme switch is a circular reveal.
  */
-export type TransitionKind = 'filter' | 'lightbox' | 'theme' | 'language';
-
-/** True when a view transition should run: the browser supports it and motion is welcome. */
-export function canAnimateViewTransition(): boolean {
-  return (
-    'startViewTransition' in document &&
-    !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  );
-}
+export type TransitionKind = 'filter' | 'lightbox' | 'theme';
 
 /**
  * Runs a store update inside a same-document view transition, so elements with a
@@ -22,18 +14,18 @@ export function canAnimateViewTransition(): boolean {
  *
  * Call only from event handlers (it touches `document`). `flush()` applies Solid's batched
  * updates (and the effects they trigger) to the DOM inside the callback, so the browser captures
- * the new state. An update may return a promise (e.g. a router navigation it waits for); the new
- * state is captured once it settles.
+ * the new state.
  */
-export function withViewTransition(kind: TransitionKind, update: () => void | Promise<void>): void {
-  if (!canAnimateViewTransition()) {
-    void update();
+export function withViewTransition(kind: TransitionKind, update: () => void): void {
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion || !('startViewTransition' in document)) {
+    update();
     return;
   }
   const root = document.documentElement;
   root.dataset.transition = kind;
-  const transition = document.startViewTransition(async () => {
-    await update();
+  const transition = document.startViewTransition(() => {
+    update();
     flush();
   });
   void transition.finished.finally(() => {

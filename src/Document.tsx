@@ -2,15 +2,9 @@ import { HydrationScript, getRequestEvent, isServer } from '@solidjs/web';
 import type { JSX } from '@solidjs/web';
 import { For } from 'solid-js';
 
-import { applyTheme, inlineScript, loadApp } from './inline-scripts';
+import { applyTheme, inlineScript } from './inline-scripts';
 import { appRuntime } from './runtime/app-runtime';
 import { PreferencesService } from './services/preferences';
-import {
-  HYDRATED_ATTRIBUTE,
-  HYDRATION_TRIGGERS,
-  INTERACTED_ATTRIBUTE,
-  SUBMIT_WAIT_MS,
-} from './shared/hydration';
 import { DARK_THEME, DEFAULT_THEME, THEME_COOKIE } from './shared/preferences';
 
 import globalCss from './styles/global.css?inline';
@@ -35,8 +29,6 @@ const scriptNonce = () => {
 };
 
 interface DocumentProps {
-  /** URL of the app's client entry: `context.clientEntry` on the server, its own URL in the browser. */
-  readonly clientEntry: string;
   readonly children?: JSX.Element;
 }
 
@@ -65,18 +57,6 @@ export default function Document(props: DocumentProps) {
         {/* Before first paint: the system theme for visitors without a theme cookie. */}
         <script nonce={scriptNonce()} innerHTML={themeScript} />
         <HydrationScript />
-        {/* Loads the app after the page, or at the first interaction (shared/hydration.ts). */}
-        <script
-          nonce={scriptNonce()}
-          innerHTML={inlineScript(
-            loadApp,
-            props.clientEntry,
-            HYDRATION_TRIGGERS,
-            INTERACTED_ATTRIBUTE,
-            HYDRATED_ATTRIBUTE,
-            SUBMIT_WAIT_MS,
-          )}
-        />
       </head>
       <body>{props.children}</body>
     </html>
