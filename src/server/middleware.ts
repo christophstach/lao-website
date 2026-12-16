@@ -98,7 +98,13 @@ const crawlerFile = (request: Request): Response | undefined => {
 
 const middleware: StartMiddleware = async (event, next) => {
   const served = crawlerFile(event.request) ?? languageRedirect(event.request);
-  if (served) return served;
+  // Allow crawlers to fetch staging pages so they can see the noindex directive.
+  const url = new URL(event.request.url);
+  const staging = url.hostname.startsWith('lao-staging.');
+  if (served) {
+    if (staging) served.headers.set('x-robots-tag', 'noindex');
+    return served;
+  }
 
   // The render reads the nonce, so it must be on the event before next().
   const nonce = crypto.randomUUID();
@@ -106,13 +112,14 @@ const middleware: StartMiddleware = async (event, next) => {
 
   const response = await next();
 
+  if (staging) response.headers.set('x-robots-tag', 'noindex');
   for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
     response.headers.set(name, value);
   }
   if (response.headers.get('content-type')?.startsWith('text/html')) {
     response.headers.set('content-security-policy', contentSecurityPolicy(nonce));
     // `/` is the Spanish page or a redirect depending on these (see languageRedirect).
-    if (new URL(event.request.url).pathname === ROOT_PATH) {
+    if (url.pathname === ROOT_PATH) {
       response.headers.append('vary', 'Cookie, Accept-Language');
     }
   }

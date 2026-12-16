@@ -63,8 +63,8 @@ npm run test:a11y  # accessibility tests in a real browser (see below)
 
 ## Accessibility checks
 
-Two layers, both run automatically on every push and pull request
-(`.github/workflows/checks.yml`):
+Two layers, both run automatically on pushes to `main` and pull requests
+(`.github/workflows/deploy.yml`):
 
 - **Lint** (`npm run lint`): all 36 oxlint `jsx-a11y` rules on the source — alt text, ARIA
   usage, labels, keyboard handlers, link text, `tabindex`, and more.
@@ -112,13 +112,10 @@ Everything in `alchemy.run.ts` stays within Cloudflare's **free plan**:
 | Workers Logs           | Included (Logpush, which is paid, is turned off)                                                 |
 | URL                    | Free `*.workers.dev` subdomain                                                                   |
 
-First time only, log in:
-
-```bash
-npx alchemy profile edit --add Cloudflare   # opens a browser (or paste an API token)
-```
-
-Then:
+For remote operations, set `CLOUDFLARE_ACCOUNT_ID` to the dedicated `lao` account ID and
+`CLOUDFLARE_API_TOKEN` to a token scoped to that account. Keep both out of version control.
+The npm scripts target **production**. For staging use `npx alchemy plan --stage staging`
+and `npx alchemy deploy --stage staging`.
 
 ```bash
 npm run plan       # preview what will be created
@@ -134,12 +131,22 @@ Secrets Store. All of it is available on the free plan (Durable Objects: SQLite 
 Secrets Store: 100 secrets per account). `npm run dev:cf` uses throwaway local state in
 `.alchemy/` instead, so local development needs no Cloudflare login.
 
-**Automatic deploys.** The `deploy` job in `.github/workflows/checks.yml` deploys stage `prod` after
-every successful push to `main` (or by hand: Actions → Checks → Run workflow). It needs the repository
-secret `CLOUDFLARE_API_TOKEN`: an API token with Workers Scripts, Email Routing Addresses and Secrets Store
-**Edit** and Account Settings **Read**, plus the repository variables `INQUIRY_TO_EMAIL` and
-`INQUIRY_FROM_EMAIL` (see [Contact form](#contact-form)). The account ID is pinned in `alchemy.run.ts`
-and the workflow.
+**Releases.** Pull requests run checks, accessibility tests and a production build without
+deployment credentials. Passing pushes to `main` deploy staging. To release production, open
+Actions → Deploy → Run workflow, select `main` and choose `production`. Select `staging` to
+redeploy staging manually. Each environment serializes its own deployments.
+
+| GitHub environment and Alchemy stage | Worker URL                                    |
+| ------------------------------------ | --------------------------------------------- |
+| staging                              | `https://lao-staging.<subdomain>.workers.dev` |
+| production                           | `https://lao.<subdomain>.workers.dev`         |
+
+Both GitHub environments allow only `main`. Set `CLOUDFLARE_ACCOUNT_ID` and a separate
+`CLOUDFLARE_API_TOKEN` in each environment's secrets. Scope tokens to the `lao` account with
+Workers Scripts and Secrets Store **Edit** and Account Settings **Read**. CI verifies the
+account name before planning and deploying. Staging returns `X-Robots-Tag: noindex`.
+Email stays disabled with both inquiry variables unset. To enable it later, also grant
+Email Routing Addresses **Edit** and configure the sender and inbox below.
 
 ## Contact form
 
@@ -157,7 +164,7 @@ the Worker. It:
   them. Nothing is stored on Cloudflare.
 
 **Configuring the inbox.** Two settings, read when deploying (shell environment, `.env`, or — for the
-CI deploy — repository variables under Settings → Secrets and variables → Actions → Variables):
+CI deploy — environment variables under Settings → Environments):
 
 | Variable             | Meaning                                                                                       |
 | -------------------- | --------------------------------------------------------------------------------------------- |

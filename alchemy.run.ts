@@ -27,9 +27,10 @@ import { localState } from 'alchemy/State';
 import * as Config from 'effect/Config';
 import * as Effect from 'effect/Effect';
 import * as Layer from 'effect/Layer';
+import * as Schema from 'effect/Schema';
 
 /** Name of the production stage; every other stage gets its own suffixed resources. */
-const PRODUCTION_STAGE = 'prod';
+const PRODUCTION_STAGE = 'production';
 
 /**
  * `''` for production, `-<stage>` otherwise. Cloudflare names here become DNS labels or
@@ -107,14 +108,16 @@ export const Website = Cloudflare.Website.Vite(
   }),
 );
 
-/** The Cloudflare account this site deploys to; pinned so a deploy can never land elsewhere. */
-const ACCOUNT_ID = '5f9fe665ad1da184809eb9942daa7078';
-
-/** Remote state for deploys; local state for `alchemy dev` (which sets ALCHEMY_DEV). */
+/** Require an explicit target for remote operations. Local development needs no credentials. */
 const state = Layer.unwrap(
-  Effect.map(Alchemy.ALCHEMY_DEV, (dev) =>
-    dev ? localState() : Cloudflare.state({ accountId: ACCOUNT_ID }),
-  ),
+  Effect.gen(function* () {
+    if (yield* Alchemy.ALCHEMY_DEV) return localState();
+    const accountId = yield* Config.schema(
+      Schema.String.check(Schema.isPattern(/^[a-f0-9]{32}$/)),
+      'CLOUDFLARE_ACCOUNT_ID',
+    );
+    return Cloudflare.state({ accountId });
+  }),
 ).pipe(Layer.orDie);
 
 export type WebsiteEnv = Cloudflare.InferEnv<typeof Website>;

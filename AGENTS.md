@@ -20,7 +20,7 @@ npm test                 # Vitest unit tests (tests/unit): server inquiry flow +
 npm run test:a11y        # Playwright + axe (tests/e2e) against `alchemy dev` on :1337 (reuses a running one locally)
 npm run test:a11y -- -g "stage theme, es"      # single test / describe block by title (also "language URLs")
 npm run test:a11y -- --project=desktop         # one viewport (projects: desktop, mobile)
-npm run plan | deploy | destroy                # Alchemy; needs `npx alchemy profile edit --add Cloudflare` once
+npm run plan | deploy | destroy                # Alchemy; production; set CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN
 ```
 
 - `npm run typecheck` checks three tsconfigs: `tsconfig.json` (all of `src`, client and server code),
@@ -31,9 +31,11 @@ npm run plan | deploy | destroy                # Alchemy; needs `npx alchemy pro
 - `npx tsc --version` must show `+effect-tsgo`; if not, re-run `npm install` (the patch was lost).
 - Playwright: on a fresh machine run `npx playwright install chromium`, or set `PW_CHROMIUM_PATH` to an
   existing Chromium executable.
-- CI: `.github/workflows/checks.yml` runs `npm ci`, `npm run check`, `npm test`, `npm run test:a11y` on every push/PR;
-  its `deploy` job then deploys stage `prod` from `main` (secret `CLOUDFLARE_API_TOKEN`, repository variables
-  `INQUIRY_TO_EMAIL` / `INQUIRY_FROM_EMAIL`). Deploying from a
+- CI: `.github/workflows/deploy.yml` runs checks, tests, accessibility and build on PRs and pushes to
+  `main`. Successful pushes deploy staging. Actions → Deploy from `main` manually deploys production
+  or staging. Each GitHub environment has its own `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`
+  for the dedicated `lao` account. Leave both inquiry variables unset while email is disabled.
+  Deploying from a
   sandboxed agent session whose proxy injects the Cloudflare token (e.g. Claude Code on the web) fails at
   the asset upload: the proxy overwrites the `Authorization` header on api.cloudflare.com, clobbering
   Cloudflare's upload-session JWT — deploy via CI instead.
@@ -161,8 +163,8 @@ address via `Cloudflare.Email.Address`; Cloudflare mails it a verification link 
 the dashboard, not managed here), read with Effect `Config` at plan/deploy. Both optional: if either is unset or empty the Worker deploys
 without the email bindings (the form answers `unavailable`); `alchemy dev` defaults both
 to `@example.com` addresses and skips the `Address` resource.
-Resource names come from the stage (`workerName` in `alchemy.run.ts`): Worker `lao` for `prod`
-(https://lao.christophstach.workers.dev), `lao-<stage>` otherwise.
+Resource names come from the stage (`workerName` in `alchemy.run.ts`): Worker `lao` for `production`
+(https://lao.<subdomain>.workers.dev), `lao-staging` for `staging` (noindex via middleware).
 State store: `Cloudflare.state()` for deploys, local `.alchemy/` under `alchemy dev` (chosen via
 `Alchemy.ALCHEMY_DEV`). Constraint from the owner: **only Cloudflare free-tier features** (no Logpush,
 no paid limits/placement; workers.dev URL).
