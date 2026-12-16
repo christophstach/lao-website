@@ -138,8 +138,8 @@ redeploy staging manually. Each environment serializes its own deployments.
 
 | GitHub environment and Alchemy stage | Worker URL                                    |
 | ------------------------------------ | --------------------------------------------- |
-| staging                              | `https://lao-staging.<subdomain>.workers.dev` |
-| production                           | `https://lao.<subdomain>.workers.dev`         |
+| staging                              | `https://lao-staging.lao-website.workers.dev` |
+| production                           | `https://lao.lao-website.workers.dev`         |
 
 Both GitHub environments allow only `main`. Set `CLOUDFLARE_ACCOUNT_ID` and a separate
 `CLOUDFLARE_API_TOKEN` in each environment's secrets. Scope tokens to the `lao` account with

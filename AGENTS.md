@@ -164,7 +164,7 @@ the dashboard, not managed here), read with Effect `Config` at plan/deploy. Both
 without the email bindings (the form answers `unavailable`); `alchemy dev` defaults both
 to `@example.com` addresses and skips the `Address` resource.
 Resource names come from the stage (`workerName` in `alchemy.run.ts`): Worker `lao` for `production`
-(https://lao.<subdomain>.workers.dev), `lao-staging` for `staging` (noindex via middleware).
+(https://lao.lao-website.workers.dev), `lao-staging` for `staging` (noindex via middleware).
 State store: `Cloudflare.state()` for deploys, local `.alchemy/` under `alchemy dev` (chosen via
 `Alchemy.ALCHEMY_DEV`). Constraint from the owner: **only Cloudflare free-tier features** (no Logpush,
 no paid limits/placement; workers.dev URL).
