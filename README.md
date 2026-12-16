@@ -125,7 +125,9 @@ npm run destroy    # remove everything again
 
 **State.** Alchemy records what it deployed in a state store inside your Cloudflare account
 (`Cloudflare.state()`), so nothing important lives only on one computer and deploys work the
-same from any machine or CI. On the first deploy Alchemy sets it up once per account: a small
+same from any machine or CI. The `lao` account is already initialized. In a fresh account, run
+`npx alchemy state bootstrap --backend cloudflare --no-input` once before the first plan.
+The store consists of a small
 `alchemy-state-store` Worker backed by a SQLite Durable Object, plus 2 secrets in Cloudflare's
 Secrets Store. All of it is available on the free plan (Durable Objects: SQLite backend, 5 GB;
 Secrets Store: 100 secrets per account). `npm run dev:cf` uses throwaway local state in
