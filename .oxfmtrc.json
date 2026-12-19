@@ -9,5 +9,12 @@
   "sortImports": {
     "order": "asc"
   },
-  "ignorePatterns": ["dist/**", "node_modules/**", "public/**", ".alchemy/**", "package-lock.json"]
+  "ignorePatterns": [
+    "**/dist/**",
+    "**/node_modules/**",
+    "**/public/**",
+    "**/.alchemy/**",
+    "**/routeTree.gen.ts",
+    "pnpm-lock.yaml"
+  ]
 }

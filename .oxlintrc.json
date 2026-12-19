@@ -4,14 +4,15 @@
   "plugins": ["typescript", "unicorn", "oxc", "import", "jsx-a11y"],
   "categories": {
     "correctness": "error",
-    "suspicious": "warn",
-    "perf": "warn"
+    "suspicious": "error",
+    "perf": "error",
+    "pedantic": "error"
   },
   "rules": {
     "typescript/no-explicit-any": "error",
-    "typescript/consistent-type-imports": "warn",
+    "typescript/consistent-type-imports": "error",
     "no-console": [
-      "warn",
+      "error",
       {
         "allow": ["warn", "error"]
       }
@@ -20,18 +21,24 @@
     "no-unused-vars": "error",
     "import/no-cycle": "error",
     "import/no-unassigned-import": [
-      "warn",
+      "error",
       {
-        "allow": ["**/*.css", "server-only", "client-only"]
+        "allow": ["**/*.css", "server-only", "client-only", "@testing-library/jest-dom/vitest"]
       }
     ],
     "no-underscore-dangle": [
-      "warn",
+      "error",
       {
         "allow": ["_tag"]
       }
     ],
     "unicorn/consistent-function-scoping": "off",
+    "max-lines-per-function": "off",
+    "max-lines": "off",
+    "max-classes-per-file": "off",
+    "import/max-dependencies": "off",
+    "typescript/prefer-readonly-parameter-types": "off",
+    "no-inline-comments": "off",
     "jsx-a11y/anchor-ambiguous-text": "error",
     "typescript/consistent-type-assertions": [
       "error",
@@ -63,5 +70,11 @@
     "typescript/only-throw-error": "error",
     "typescript/no-unsafe-enum-comparison": "error"
   },
-  "ignorePatterns": ["dist/**", "node_modules/**", "public/**", ".alchemy/**"]
+  "ignorePatterns": [
+    "**/dist/**",
+    "**/node_modules/**",
+    "**/public/**",
+    "**/.alchemy/**",
+    "**/routeTree.gen.ts"
+  ]
 }

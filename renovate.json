@@ -1,0 +1,40 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "dependencyDashboard": true,
+  "minimumReleaseAge": "3 days",
+  "packageRules": [
+    {
+      "groupName": "SolidJS",
+      "matchPackageNames": ["solid-js", "/^@solidjs\\//"]
+    },
+    {
+      "groupName": "TanStack Router",
+      "matchPackageNames": ["/^@tanstack\\//"]
+    },
+    {
+      "groupName": "Effect",
+      "matchPackageNames": ["effect", "/^@effect\\/platform-/"]
+    },
+    {
+      "groupName": "TypeScript, Oxlint & @effect/tsgo",
+      "matchPackageNames": ["typescript", "@effect/tsgo", "oxlint", "oxlint-tsgolint", "oxfmt"]
+    },
+    {
+      "groupName": "Alchemy",
+      "matchPackageNames": ["alchemy", "/^@alchemy\\.run\\//"]
+    },
+    {
+      "groupName": "Fontsource",
+      "matchPackageNames": ["/^@fontsource/", "/^@fontsource-variable\\//"]
+    },
+    {
+      "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
+      "automerge": true
+    },
+    {
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true
+    }
+  ]
+}
