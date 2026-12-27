@@ -42,9 +42,18 @@ export function ContactSection() {
   const [invalid, setInvalid] = createSignal<ReadonlyArray<InquiryField>>([]);
   const [status, setStatus] = createSignal<Status>({ kind: 'idle' });
 
+  /**
+   * False in the server-rendered page, true once the app runs. Until then the button is disabled,
+   * which also blocks Enter: a native submit would reload the page and lose the message.
+   */
+  const [ready, setReady] = createSignal(false);
+
   /** The submission in flight; aborted (its fiber interrupted) when the section unmounts. */
   let inFlight: AbortController | undefined;
-  onSettled(() => () => inFlight?.abort());
+  onSettled(() => {
+    setReady(true);
+    return () => inFlight?.abort();
+  });
 
   const t = () => store.copy().sections.contact;
   const isInvalid = (field: InquiryField) => invalid().includes(field);
@@ -155,8 +164,8 @@ export function ContactSection() {
             </dl>
           </div>
 
-          {/* method="post": should the form ever be sent natively (before the app has hydrated, or
-              without JavaScript), the fields go in the request body, never into the URL. */}
+          {/* method="post": should the form ever be sent natively, the fields go in the request
+              body, never into the URL. */}
           <form class="form-stack" method="post" onSubmit={(e) => void handleSubmit(e)} novalidate>
             <div class={['field', { 'is-invalid': isInvalid('name') }]}>
               <label class="field__label" for="inquiry-name">
@@ -273,7 +282,11 @@ export function ContactSection() {
             </div>
 
             <div>
-              <button type="submit" class="btn-primary" disabled={status().kind === 'sending'}>
+              <button
+                type="submit"
+                class="btn-primary"
+                disabled={!ready() || status().kind === 'sending'}
+              >
                 {status().kind === 'sending' ? t().sendingLabel : t().submitLabel}
               </button>
             </div>
