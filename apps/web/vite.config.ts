@@ -26,6 +26,8 @@ export default defineConfig({
   ssr: { external: ['cloudflare:workers', 'cloudflare:email'] },
   build: {
     target: 'es2023',
+    // Fonts stay files, however small: the CSP (src/server/middleware.ts) blocks `data:` fonts.
+    assetsInlineLimit: (file) => (file.endsWith('.woff2') ? false : undefined),
     rolldownOptions: { external: ['cloudflare:workers', 'cloudflare:email'] },
   },
 });
