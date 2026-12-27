@@ -108,6 +108,44 @@ for (const theme of THEMES) {
   }
 }
 
+/** Open the page as on a slow connection: rendered, but its scripts wait until `release()`. */
+const openWithHeldScripts = async (page: Page, path: string) => {
+  let release = () => {};
+  const released = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route('**/*', async (route) => {
+    if (route.request().resourceType() === 'script') await released;
+    await route.continue();
+  });
+  await page.setExtraHTTPHeaders({ 'cf-connecting-ip': `test-${crypto.randomUUID()}` });
+  // Module scripts hold back the `load` event, so don't wait for it.
+  await page.goto(path, { waitUntil: 'commit' });
+  return { release };
+};
+
+test('contact form: a message typed before the app has loaded is kept and can be sent', async ({
+  page,
+}) => {
+  const { release } = await openWithHeldScripts(page, '/en');
+  const submit = page.locator('#contact button[type=submit]');
+  await page.fill('#inquiry-name', 'Ana López');
+  await page.fill('#inquiry-email', 'ana@example.com');
+  await page.fill('#inquiry-message', 'A message that is long enough to send.');
+
+  // Neither the button nor Enter may send the form natively: that would reload the page.
+  await expect(submit).toBeDisabled();
+  await page.locator('#inquiry-email').press('Enter');
+
+  release();
+  await expect(submit).toBeEnabled({ timeout: 20_000 });
+  await expect(page.locator('#inquiry-message')).toHaveValue(
+    'A message that is long enough to send.',
+  );
+  await submit.click();
+  await expect(page.locator('.form-feedback--success')).toBeVisible();
+});
+
 test('keyboard: skip link, menu focus and Escape', async ({ page }) => {
   await open(page, 'gallery', 'en');
   await page.keyboard.press('Tab');
@@ -126,6 +164,9 @@ test.describe('language URLs', () => {
   test('switching language is a client-side navigation to the other URL', async ({ page }) => {
     await open(page, 'gallery', 'es');
     await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+    // Before the app has loaded, the links are ordinary ones that load the other page. The form
+    // can be sent once it has (see ContactSection).
+    await expect(page.locator('#contact button[type=submit]')).toBeEnabled({ timeout: 20_000 });
     // Survives only if the page is not reloaded.
     await page.evaluate(() => {
       document.documentElement.dataset.testMark = 'kept';
