@@ -53,5 +53,7 @@ jobs:
             -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
             "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID" |
             jq -e '.success and .result.name == "lao"' >/dev/null
+          # Upgrades the state store in place when Alchemy needs a newer version; otherwise a no-op.
+          pnpm --filter @lao/infra exec alchemy state bootstrap --backend cloudflare --no-input
           pnpm --filter @lao/infra exec alchemy plan --stage "$STAGE" --no-input
           pnpm --filter @lao/infra exec alchemy deploy --stage "$STAGE" --no-input --yes

@@ -122,7 +122,8 @@ pnpm destroy       # tear down production (confirm explicitly before running)
 
 **State.** Alchemy stores remote deployment state in Cloudflare (`Cloudflare.state()`). In a fresh
 account, run `pnpm --filter @lao/infra exec alchemy state bootstrap --backend cloudflare --no-input`
-once before the first plan. `pnpm dev:cf` uses throwaway local state in `infra/.alchemy/`.
+once before the first plan. The deploy workflow runs the same command before each plan, so the store is
+upgraded when a new Alchemy version needs it. `pnpm dev:cf` uses throwaway local state in `infra/.alchemy/`.
 
 **CI/CD & Renovate.**
 
